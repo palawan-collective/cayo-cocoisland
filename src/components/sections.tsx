@@ -1,5 +1,5 @@
-import type { JSX, ReactNode } from "react";
-import { ArrowRight, Check, Mail, Minus, Plus } from "lucide-react";
+import { useEffect, useRef, useState, type JSX, type ReactNode } from "react";
+import { ArrowRight, ArrowUpRight, Check, Mail, Minus, Plus } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useCms, useSite } from "@/cms/store";
 import { fillSectionData } from "@/cms/text";
@@ -18,7 +18,7 @@ type P = { s: SectionT; page: Page; isFirst: boolean };
 const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 const tid = (s: SectionT) => `${s.id}-title`;
 const hasImages = (v: unknown) => arr<ImageRef>(v).some((i) => i && i.src);
-const infoStyle = (v: unknown): InfoStyle => (v === "cards" || v === "numbered" ? v : "list");
+const infoStyle = (v: unknown): InfoStyle => (v === "cards" || v === "numbered" || v === "editorial" ? v : "list");
 
 function Title({ s, isFirst, className, children }: { s: SectionT; isFirst: boolean; className: string; children: ReactNode }) {
   const Tag = isFirst ? "h1" : "h2";
@@ -78,24 +78,30 @@ function Hero({ s, isFirst }: P) {
       className={cn("on-dark relative isolate flex flex-col justify-end overflow-hidden bg-espresso-deep text-ivory", HERO_SIZE[d.size] ?? HERO_SIZE.large)}
     >
       {d.image?.src ? <Img image={d.image} flat priority={isFirst} sizes="100vw" className="absolute inset-0 -z-10 h-full w-full" imgClassName="animate-hero-in" /> : null}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-espresso-deep via-espresso-deep/30 to-espresso-deep/50" style={{ opacity: overlay }} />
-      <Container className="pb-12 pt-32 md:pb-16">
-        <div className="max-w-3xl animate-fade-up">
-          {d.eyebrow ? <Eyebrow light>{d.eyebrow}</Eyebrow> : null}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-espresso-deep via-espresso-deep/45 to-espresso-deep/45" style={{ opacity: overlay }} />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-espresso-deep/65 via-espresso-deep/10 to-transparent" />
+      <Container className="pb-0 pt-36 md:pt-44">
+        <div className="max-w-4xl animate-fade-up pb-14 md:pb-20">
+          {d.eyebrow ? (
+            <p className="flex items-center gap-3 text-eyebrow font-semibold uppercase text-sand">
+              <span aria-hidden className="h-px w-9 bg-sand/70" />
+              {d.eyebrow}
+            </p>
+          ) : null}
           {d.title ? (
-            <Title s={s} isFirst={isFirst} className="mt-5 text-display">
+            <Title s={s} isFirst={isFirst} className="mt-6 max-w-4xl text-display">
               {d.title}
             </Title>
           ) : null}
-          {d.lead ? <p className="mt-6 max-w-2xl whitespace-pre-line text-lead text-ivory/90">{d.lead}</p> : null}
+          {d.lead ? <p className="mt-7 max-w-2xl whitespace-pre-line text-lead text-ivory/85">{d.lead}</p> : null}
           <Buttons buttons={d.buttons} className="mt-9" />
         </div>
         {stats.length ? (
-          <dl className="mt-12 hidden border-t border-ivory/20 text-[0.9375rem] sm:grid" style={{ gridTemplateColumns: `repeat(${Math.min(stats.length, 4)}, minmax(0, 1fr))` }}>
+          <dl className="grid border-t border-ivory/20 sm:grid-cols-3" style={{ gridTemplateColumns: undefined }}>
             {stats.map((st, i) => (
-              <Reveal key={i} delay={stagger(i, 110)} y={12} className={cn("group py-6 pr-8", i > 0 && "border-l border-ivory/15 pl-8")}>
+              <Reveal key={i} delay={stagger(i, 110)} y={12} className={cn("group py-5 sm:py-7", i > 0 && "border-t border-ivory/15 sm:border-l sm:border-t-0 sm:pl-8", i === 0 && "sm:pr-8")}>
                 <dt className="text-eyebrow font-semibold uppercase text-sand">{st.label}</dt>
-                <dd className="mt-2 text-ivory/90 transition-transform duration-500 group-hover:translate-x-0.5">{st.value}</dd>
+                <dd className="mt-2 text-[0.9375rem] leading-relaxed text-ivory/85">{st.value}</dd>
               </Reveal>
             ))}
           </dl>
@@ -138,6 +144,21 @@ function SplitMedia({ d, light, tone }: { d: SectionData; light: boolean; tone: 
   if (layout === "video") return d.videoId ? <Reveal><YouTube id={d.videoId} title={d.videoTitle || "Video"} /></Reveal> : null;
   if (layout === "map") return d.mapQuery ? <Reveal><MapEmbed query={d.mapQuery} title={`Map showing ${d.mapCaption || d.mapQuery}`} caption={d.mapCaption} /></Reveal> : null;
   if (!imgs.length || layout === "none") return null;
+  if (layout === "editorial") {
+    if (!imgs.length) return null;
+    return (
+      <div className="relative pb-12 sm:pb-16">
+        <Reveal className="w-[91%]">
+          <Img image={imgs[0]} ratio="4 / 5" sizes="(min-width: 1024px) 42vw, 91vw" />
+        </Reveal>
+        <Reveal delay={170} as="figure" className={cn("absolute bottom-0 right-0 w-[48%] border-[6px] bg-ivory sm:border-8", BORDER_FOR[tone])}>
+          {imgs[1] ? <Img image={imgs[1]} ratio="1 / 1" sizes="(min-width: 1024px) 24vw, 48vw" /> : null}
+          {d.caption ? <figcaption className={cn("px-2 pb-2 pt-3 text-[0.8125rem] leading-snug sm:px-3", light ? "text-ivory/75" : "text-muted")}>{d.caption}</figcaption> : null}
+        </Reveal>
+        <span aria-hidden className={cn("absolute -left-4 top-10 hidden h-24 w-px lg:block", light ? "bg-sand/70" : "bg-forest/50")} />
+      </div>
+    );
+  }
   if (layout === "grid") {
     return (
       <Gallery
@@ -1018,16 +1039,324 @@ function Showcase({ s, isFirst }: P) {
           ) : null}
         </div>
         {imgs.length ? (
-          <div className="mt-14 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 md:grid-cols-12 md:items-start">
             {imgs.map((img, i) => (
-              <Reveal key={i} delay={stagger(i, 110)} as="figure" className={cn("group", imgs.length > 1 && imgs.length % 2 === 1 && i === imgs.length - 1 && "hidden md:block")}>
-                <Img image={img} ratio="4 / 5" sizes="(min-width: 768px) 30vw, 50vw" imgClassName="transition-transform duration-[900ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-[1.04]" />
-                {img.caption ? <figcaption className={cn("mt-3 text-sm", light ? "text-ivory/75" : "text-muted")}>{img.caption}</figcaption> : null}
+              <Reveal
+                key={i}
+                delay={stagger(i, 110)}
+                as="figure"
+                className={cn(
+                  "group",
+                  imgs.length === 3 && i === 0 && "sm:col-span-2 md:col-span-6",
+                  imgs.length === 3 && i > 0 && "md:col-span-3",
+                  imgs.length !== 3 && "md:col-span-4",
+                )}
+              >
+                <div className="overflow-hidden">
+                  <Img image={img} ratio={imgs.length === 3 && i === 0 ? "4 / 3" : "4 / 5"} sizes={imgs.length === 3 && i === 0 ? "(min-width: 768px) 48vw, 100vw" : "(min-width: 768px) 25vw, 50vw"} imgClassName="transition-transform duration-[900ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-[1.04]" />
+                </div>
+                {img.caption ? (
+                  <figcaption className={cn("mt-3 flex gap-3 text-sm leading-relaxed", light ? "text-ivory/75" : "text-muted")}>
+                    <span aria-hidden className={cn("mt-2 h-px w-5 shrink-0", light ? "bg-sand/70" : "bg-forest/60")} />
+                    {img.caption}
+                  </figcaption>
+                ) : null}
               </Reveal>
             ))}
           </div>
         ) : null}
         <Buttons buttons={d.buttons} className="mt-12" />
+      </Container>
+    </Section>
+  );
+}
+
+/* ───────────── Discovery cards ───────────── */
+
+type DiscoveryCard = {
+  image?: ImageRef;
+  eyebrow?: string;
+  title?: string;
+  text?: string;
+  backTitle?: string;
+  backText?: string;
+  features?: string[];
+  note?: string;
+  linkLabel?: string;
+  linkUrl?: string;
+};
+
+function DiscoverCardView({ card, index }: { card: DiscoveryCard; index: number }) {
+  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const openRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const features = arr<string>(card.features).filter(Boolean);
+  const label = card.title || `Discovery card ${index + 1}`;
+  const flipped = open || hovered;
+  useEffect(() => {
+    if (open) closeRef.current?.focus();
+  }, [open]);
+  const hoverOk = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  return (
+    <Reveal delay={stagger(index, 90)} y={20} className="group [perspective:1400px]" >
+      <div
+        onMouseEnter={() => hoverOk() && setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        className={cn("relative min-h-[31rem] transition-transform duration-700 ease-[cubic-bezier(.22,.61,.36,1)] [transform-style:preserve-3d]", flipped && "[transform:rotateY(180deg)]")}
+      >
+        <div aria-hidden={flipped} className="absolute inset-0 overflow-hidden bg-espresso-deep [backface-visibility:hidden]">
+          {card.image?.src ? <Img image={card.image} flat sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="absolute inset-0 h-full w-full" imgClassName="transition-transform duration-[1200ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-[1.045]" /> : null}
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-espresso-deep via-espresso-deep/30 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-6 text-ivory sm:p-7">
+            {card.eyebrow ? <p className="text-eyebrow font-semibold uppercase text-sand">{card.eyebrow}</p> : null}
+            {card.title ? <h3 className="mt-3 font-serif text-[2rem] leading-[1.05]">{card.title}</h3> : null}
+            {card.text ? <p className="mt-3 line-clamp-3 text-[0.9375rem] leading-relaxed text-ivory/80">{card.text}</p> : null}
+            <button
+              ref={openRef}
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-controls={`${label.replace(/\W+/g, "-").toLowerCase()}-details`}
+              className="mt-5 flex min-h-11 w-full items-center justify-between border-t border-ivory/30 pt-4 text-left text-[0.75rem] font-semibold uppercase tracking-[0.16em] text-ivory transition-colors hover:text-sand"
+            >
+              <span>Discover {label}</span>
+              <Plus className="size-5 transition-transform duration-500 group-hover:rotate-90" aria-hidden />
+            </button>
+          </div>
+        </div>
+        <div id={`${label.replace(/\W+/g, "-").toLowerCase()}-details`} aria-hidden={!flipped} className="absolute inset-0 flex flex-col overflow-y-auto bg-ivory p-6 text-ink [backface-visibility:hidden] [transform:rotateY(180deg)] sm:p-7">
+          <span aria-hidden className="font-serif text-[1.25rem] italic text-forest">{String(index + 1).padStart(2, "0")}</span>
+          {card.backTitle ? <h3 className="mt-4 font-serif text-[1.8rem] leading-tight">{card.backTitle}</h3> : null}
+          {card.backText ? <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">{card.backText}</p> : null}
+          {features.length ? (
+            <ul className="mt-5 space-y-2.5 border-t border-line pt-5">
+              {features.map((feature, i) => (
+                <li key={i} className="flex gap-2.5 text-[0.9375rem] leading-snug">
+                  <span aria-hidden className="mt-[0.62em] size-1 shrink-0 rounded-full bg-forest" />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {card.note ? <p className="mt-4 text-[0.8125rem] leading-relaxed text-muted">{card.note}</p> : null}
+          <div className="mt-auto flex items-center gap-4 pt-6">
+            {card.linkUrl ? (
+              <SmartLink url={card.linkUrl} tabIndex={flipped ? 0 : -1} className={buttonClass("primary", "min-h-11 flex-1 px-4")}>
+                {card.linkLabel || "Explore"}
+                <ArrowRight className="size-4" aria-hidden />
+              </SmartLink>
+            ) : null}
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setHovered(false);
+                openRef.current?.focus();
+              }}
+              className="grid size-11 shrink-0 place-items-center border border-line text-ink transition-colors hover:border-ink"
+              aria-label={`Hide details for ${label}`}
+            >
+              <Minus className="size-4" aria-hidden />
+            </button>
+          </div>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+function Discover({ s, isFirst }: P) {
+  const d = s.data;
+  const tone: Tone = s.tone ?? "ivory";
+  const light = isDarkTone(tone);
+  const cards = arr<DiscoveryCard>(d.cards).filter((c) => c && (c.title || c.image?.src));
+  return (
+    <Section id={s.anchor} tone={tone} spacing={s.spacing} labelledBy={d.title ? tid(s) : undefined}>
+      <Container>
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <Head s={s} isFirst={isFirst} light={light} />
+          </div>
+          {d.intro ? <p className={cn("max-w-xl whitespace-pre-line lg:col-span-4 lg:col-start-9", light ? "text-ivory/75" : "text-muted")}>{d.intro}</p> : null}
+        </div>
+        {cards.length ? (
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {cards.map((card, i) => (
+              <DiscoverCardView key={i} card={card} index={i} />
+            ))}
+          </div>
+        ) : null}
+      </Container>
+    </Section>
+  );
+}
+
+/* ───────────── Accommodation collection ───────────── */
+
+type RoomCard = {
+  image?: ImageRef;
+  name?: string;
+  tag?: string;
+  summary?: string;
+  features?: string[];
+  size?: string;
+  occupancy?: string;
+  price?: string;
+  linkLabel?: string;
+  linkUrl?: string;
+};
+
+function Stays({ s, isFirst }: P) {
+  const d = s.data;
+  const tone: Tone = s.tone ?? "ivory";
+  const light = isDarkTone(tone);
+  const rooms = arr<RoomCard>(d.rooms).filter((r) => r && (r.name || r.image?.src));
+  const facts = (r: RoomCard) => [
+    r.size ? ["Size", r.size] : null,
+    r.occupancy ? ["Occupancy", r.occupancy] : null,
+    r.price ? ["Rate", r.price] : null,
+  ].filter(Boolean) as [string, string][];
+  return (
+    <Section id={s.anchor} tone={tone} spacing={s.spacing} labelledBy={d.title ? tid(s) : undefined}>
+      <Container>
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <Head s={s} isFirst={isFirst} light={light} lead={d.lead} />
+          </div>
+          {d.body ? <Md text={d.body} className={cn("space-y-3 lg:col-span-4 lg:col-start-9", light ? "text-ivory/75" : "text-muted")} /> : null}
+        </div>
+        {rooms.length ? (
+          <div className="mt-14 grid gap-x-6 gap-y-12 md:grid-cols-3">
+            {rooms.map((room, i) => (
+              <Reveal key={i} delay={stagger(i, 110)} y={20} as="article" className="group flex flex-col">
+                <div className="relative overflow-hidden">
+                  {room.image?.src ? <Img image={room.image} ratio="4 / 5" sizes="(min-width: 768px) 33vw, 100vw" imgClassName="transition-transform duration-[1100ms] ease-[cubic-bezier(.22,.61,.36,1)] group-hover:scale-[1.04]" /> : null}
+                  <span aria-hidden className="absolute left-4 top-4 grid size-10 place-items-center rounded-full bg-ivory/95 font-serif text-sm italic text-forest">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col border-b border-line pb-7 pt-6">
+                  {room.tag ? <p className={cn("text-eyebrow font-semibold uppercase", light ? "text-sand" : "text-forest")}>{room.tag}</p> : null}
+                  {room.name ? <h3 className="mt-2 font-serif text-[1.85rem] leading-tight">{room.name}</h3> : null}
+                  {room.summary ? <p className={cn("mt-3 leading-relaxed", light ? "text-ivory/75" : "text-muted")}>{room.summary}</p> : null}
+                  {facts(room).length ? (
+                    <dl className={cn("mt-5 grid gap-2 border-y py-4 text-[0.875rem]", light ? "border-ivory/15" : "border-line")}>
+                      {facts(room).map(([label, value]) => (
+                        <div key={label} className="flex justify-between gap-4">
+                          <dt className={light ? "text-ivory/60" : "text-muted"}>{label}</dt>
+                          <dd className="text-right font-medium">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+                  {arr<string>(room.features).filter(Boolean).length ? (
+                    <ul className={cn("mt-5 space-y-2 text-[0.9375rem]", light ? "text-ivory/80" : "text-muted")}>
+                      {arr<string>(room.features).filter(Boolean).map((feature, j) => (
+                        <li key={j} className="flex gap-2.5">
+                          <Check className={cn("mt-1 size-3.5 shrink-0", light ? "text-sand" : "text-forest")} strokeWidth={2.4} aria-hidden />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {room.linkUrl ? (
+                    <SmartLink url={room.linkUrl} className={cn("mt-6 inline-flex min-h-11 items-center gap-2 self-start border-b pb-1 text-[0.75rem] font-semibold uppercase tracking-[0.16em] transition-colors", light ? "border-ivory/40 text-ivory hover:border-sand hover:text-sand" : "border-ink/40 text-ink hover:border-forest hover:text-forest")}>
+                      {room.linkLabel || "View room"}
+                      <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                    </SmartLink>
+                  ) : null}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        ) : null}
+        {d.note ? <Md text={d.note} className={cn("mx-auto mt-12 max-w-3xl space-y-2 text-center text-[0.9375rem]", light ? "text-ivory/70" : "text-muted")} /> : null}
+        <Buttons buttons={d.buttons} className="mt-9 justify-center" />
+      </Container>
+    </Section>
+  );
+}
+
+/* ───────────── Guest stories / editorial gallery ───────────── */
+
+function Stories({ s, isFirst }: P) {
+  const d = s.data;
+  const tone: Tone = s.tone ?? "espresso";
+  const light = isDarkTone(tone);
+  const items = arr<{ image?: ImageRef; caption?: string; quote?: string; name?: string; source?: string }>(d.items)
+    .filter((it) => it?.image?.src)
+    .map((it) => ({
+      image: { ...it.image!, caption: it.caption || it.image!.caption },
+      alt: it.image!.alt || "",
+      caption: it.caption || it.image!.caption,
+      quote: it.quote?.trim() || undefined,
+      credit: [it.name?.trim(), it.source?.trim()].filter(Boolean).join(" · ") || undefined,
+    }));
+  const hasCaptions = items.some((it) => it.caption || it.quote || it.credit);
+  return (
+    <Section id={s.anchor} tone={tone} spacing={s.spacing} labelledBy={d.title ? tid(s) : undefined}>
+      <Container>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <Head s={s} isFirst={isFirst} light={light} lead={d.intro} />
+          </div>
+          <Buttons buttons={d.buttons} className="shrink-0" />
+        </div>
+        <Reveal className="mt-12">
+          {d.instagram ? (
+            <InstagramGallery fallback={items} gridClass="grid-cols-2 md:grid-cols-3" variant="editorial" />
+          ) : (
+            <Gallery items={items} variant="editorial" showCaptions={hasCaptions} sizes="(min-width: 1024px) 45vw, 100vw" />
+          )}
+        </Reveal>
+      </Container>
+    </Section>
+  );
+}
+
+/* ───────────── Booking invitation ───────────── */
+
+function BookingInvite({ s, isFirst }: P) {
+  const d = s.data;
+  const site = useSite();
+  const tone: Tone = s.tone ?? "shell";
+  const channels = arr<{ label: string; url: string; note?: string; enabled: boolean; verified: boolean }>(site.bookingChannels)
+    .filter((c) => c.enabled && c.verified && /^https?:\/\//i.test(c.url));
+  return (
+    <Section id={s.anchor} tone={tone} spacing={s.spacing} labelledBy={d.title ? tid(s) : undefined}>
+      <Container>
+        <div className="grid overflow-hidden border border-line bg-ivory lg:grid-cols-12">
+          <div className="relative min-h-[19rem] lg:col-span-7 lg:min-h-[34rem]">
+            {d.image?.src ? <Img image={d.image} flat sizes="(min-width: 1024px) 58vw, 100vw" className="absolute inset-0 h-full w-full" /> : null}
+          </div>
+          <div className="on-dark relative flex flex-col justify-center bg-forest-deep p-7 text-ivory sm:p-10 lg:col-span-5 lg:p-12">
+            <span aria-hidden className="absolute inset-4 border border-ivory/15" />
+            <Reveal className="relative">
+              {d.eyebrow ? <Eyebrow light>{d.eyebrow}</Eyebrow> : null}
+              {d.title ? <Title s={s} isFirst={isFirst} className="mt-5 text-h2">{d.title}</Title> : null}
+              {d.body ? <p className="mt-5 whitespace-pre-line leading-relaxed text-ivory/80">{d.body}</p> : null}
+              <Buttons buttons={d.buttons} className="mt-8" />
+              {d.note ? <Md text={d.note} className="mt-6 space-y-2 text-[0.875rem] text-ivory/65" linkClass="font-semibold text-ivory underline underline-offset-4" /> : null}
+              {d.showChannels && channels.length ? (
+                <div className="mt-7 border-t border-ivory/15 pt-5">
+                  <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-ivory/55">Also available via</p>
+                  <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                    {channels.map((c) => (
+                      <li key={c.label}>
+                        <a href={c.url} target="_blank" rel="noopener noreferrer" className="text-[0.875rem] text-ivory underline underline-offset-4 hover:text-sand">
+                          {c.label}
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </Reveal>
+          </div>
+        </div>
       </Container>
     </Section>
   );
@@ -1049,6 +1378,10 @@ const RENDERERS: Record<SectionType, (p: P) => JSX.Element | null> = {
   text: TextSection,
   chapters: Chapters,
   showcase: Showcase,
+  discover: Discover,
+  stays: Stays,
+  stories: Stories,
+  booking: BookingInvite,
 };
 
 export function SectionView({ section, page, isFirst }: { section: SectionT; page: Page; isFirst: boolean }) {

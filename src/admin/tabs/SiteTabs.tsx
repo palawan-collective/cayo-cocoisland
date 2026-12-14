@@ -168,14 +168,15 @@ export function SettingsTab() {
         </div>
         <ol className="mb-3 list-decimal space-y-1 pl-5 text-[13px] text-zinc-700">
           <li>Edit anything — changes save automatically in this browser.</li>
+          <li>Preview your edits on the website behind this panel.</li>
           <li>
-            Download <code className="rounded bg-zinc-100 px-1">{PUBLISHED_FILE}</code> (uploaded photos are included).
+            <strong>Publish:</strong> download <code className="rounded bg-zinc-100 px-1">{PUBLISHED_FILE}</code> (uploaded photos are included).
           </li>
-          <li>Upload it to your web host, in the same folder as index.html. Every visitor then sees it.</li>
+          <li>Upload it to your web host in the same folder as index.html. Refresh the site — every visitor then sees the published version.</li>
         </ol>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={primaryBtn} onClick={doExport} disabled={!!busy}>
-            <Download className="size-4" /> {busy === "export" ? "Preparing…" : `Download ${PUBLISHED_FILE}`}
+            <Download className="size-4" /> {busy === "export" ? "Preparing…" : `Publish — download ${PUBLISHED_FILE}`}
           </button>
           <button type="button" className={btnCls} onClick={() => fileRef.current?.click()} disabled={!!busy}>
             <FileUp className="size-3.5" /> Import

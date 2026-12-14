@@ -22,7 +22,11 @@ export type SectionType =
   | "table"
   | "text"
   | "chapters"
-  | "showcase";
+  | "showcase"
+  | "discover"
+  | "stays"
+  | "stories"
+  | "booking";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type SectionData = Record<string, any>;
@@ -43,6 +47,16 @@ export type NavLink = { label: string; url: string; description?: string; childr
 export type SocialLink = { icon: string; label: string; url: string };
 export type FooterColumn = { title: string; links: { label: string; url: string }[] };
 
+export type BookingChannel = {
+  id: string;
+  label: string;
+  url: string;
+  note?: string;
+  enabled: boolean;
+  /** Staff confirmation that this is the resort's genuine destination. */
+  verified: boolean;
+};
+
 export type SiteSettings = {
   name: string;
   fullName: string;
@@ -62,6 +76,8 @@ export type SiteSettings = {
   siteUrl: string;
   /** Absolute image URL used for social sharing and structured data. */
   ogImage: string;
+  /** Optional OTA destinations. Blank, unverified links are never shown publicly. */
+  bookingChannels: BookingChannel[];
   /** Optional GA4 measurement ID. Loaded only on the production website host. */
   analyticsId: string;
   inquiryRooms: string[];

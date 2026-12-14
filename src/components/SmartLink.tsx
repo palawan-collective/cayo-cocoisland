@@ -18,6 +18,7 @@ export function SmartLink({
   ariaLabel,
   ariaCurrent,
   onClick,
+  tabIndex,
 }: {
   url?: string;
   className?: string;
@@ -26,6 +27,7 @@ export function SmartLink({
   ariaLabel?: string;
   ariaCurrent?: "page";
   onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
+  tabIndex?: number;
 }) {
   const r = useResolvedUrl(url);
   const tab = newTab ?? r.external;
@@ -47,6 +49,7 @@ export function SmartLink({
       aria-label={ariaLabel}
       aria-current={ariaCurrent}
       onClick={handle}
+      tabIndex={tabIndex}
       {...(tab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {children}

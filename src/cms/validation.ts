@@ -281,6 +281,16 @@ const siteSchema = z
     bookingUrl: z.string(),
     siteUrl: z.string(),
     ogImage: z.string(),
+    bookingChannels: z.array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        url: z.string(),
+        note: z.string().optional(),
+        enabled: z.boolean(),
+        verified: z.boolean(),
+      }),
+    ),
     analyticsId: z.string(),
     inquiryRooms: z.array(z.string()),
   });

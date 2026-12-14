@@ -24,6 +24,11 @@ export const DEFAULT_SITE: SiteSettings = {
   siteUrl: "https://cayococoisland.com",
   ogImage:
     "https://assets.zyrosite.com/cdn-cgi/image/format=jpeg,w=1200,h=630,fit=crop/YKbrlWyP5BUGlPjj/cayo_coco_edit-03531-AwvrJ6W18kTkv2DP.jpg",
+  bookingChannels: [
+    { id: "booking-com", label: "Booking.com", url: "", note: "", enabled: false, verified: false },
+    { id: "agoda", label: "Agoda", url: "", note: "", enabled: false, verified: false },
+    { id: "airbnb", label: "Airbnb", url: "", note: "", enabled: false, verified: false },
+  ],
   analyticsId: "G-ZBRZ6BBF4B",
   inquiryRooms: [
     "Mango Bungalow – Large double bed and shared bathroom",

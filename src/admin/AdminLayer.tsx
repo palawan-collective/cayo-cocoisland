@@ -1,5 +1,9 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Bot, Copy, Eye, EyeOff, FileText, Images, Lock, Palette, PanelBottom, PanelTop, Pencil, Plus, Redo2, Settings, Share2, Trash2, Undo2, X, type LucideIcon } from "lucide-react";
+import {
+  ArrowDown, ArrowUp, BedDouble, Bot, CalendarCheck, Compass, Copy, Eye, EyeOff, FileText, House, Images, LayoutDashboard,
+  Lock, Palette, PanelTop, Pencil, Plus, Quote, Redo2, Search, Settings, Share2, Trash2, Undo2, UtensilsCrossed,
+  Waves, X, type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useCms } from "@/cms/store";
 import { Icon } from "@/cms/icons";
@@ -11,16 +15,26 @@ import { clearFails, lockState, registerFail, verifyPasskey } from "./passkey";
 import { IconBtn, btnCls, primaryBtn } from "./fields";
 import { AgentTab } from "./tabs/AgentTab";
 import { PagesTab } from "./tabs/PagesTab";
-import { ContactTab, FooterTab, HeaderTab, MediaTab, SettingsTab } from "./tabs/SiteTabs";
+import { ContactTab, MediaTab, SettingsTab } from "./tabs/SiteTabs";
 import { ThemeTab } from "./tabs/ThemeTab";
+import { BookingLinksTab, DashboardTab, NavigationFooterTab, SeoSocialTab } from "./tabs/ManagementTabs";
 
 const TABS: { id: AdminTab; label: string; icon: LucideIcon; render: () => ReactNode }[] = [
-  { id: "pages", label: "Pages & sections", icon: FileText, render: () => <PagesTab /> },
-  { id: "header", label: "Header & menu", icon: PanelTop, render: () => <HeaderTab /> },
-  { id: "footer", label: "Footer", icon: PanelBottom, render: () => <FooterTab /> },
-  { id: "theme", label: "Theme — colours, fonts & buttons", icon: Palette, render: () => <ThemeTab /> },
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, render: () => <DashboardTab /> },
+  { id: "homepage", label: "Homepage", icon: House, render: () => <PagesTab fixedPageId="home" title="Homepage" intro="Visual editing for every homepage section, in the order guests see it." /> },
+  { id: "pages", label: "Pages", icon: FileText, render: () => <PagesTab /> },
+  { id: "accommodation", label: "Accommodation", icon: BedDouble, render: () => <PagesTab fixedPageId="accommodations" title="Accommodation" intro="Room details, photographs, comparison and island practicalities." /> },
+  { id: "experiences", label: "Experiences", icon: Compass, render: () => <PagesTab fixedPageId="activities" title="Experiences" intro="Activities, diving, island hopping and experiences from the existing site." /> },
+  { id: "cuisine", label: "Cuisine", icon: UtensilsCrossed, render: () => <PagesTab fixedPageId="cuisine" title="Cuisine" intro="Kingfisher Restaurant, menus, Misty’s Bar and dining information." /> },
+  { id: "island", label: "Island information", icon: Waves, render: () => <PagesTab fixedPageId="the-island" title="Island information" intro="Location, transfers, inclusions, practical details and island photography." /> },
+  { id: "stories", label: "Guest stories", icon: Quote, render: () => <PagesTab fixedPageId="home" sectionTypes={["stories"]} title="Guest stories" intro="Use genuine photographs and, only with permission, real guest quotations and names." /> },
+  { id: "gallery", label: "Gallery", icon: Images, render: () => <PagesTab fixedPageId="cuisine" sectionTypes={["gallery"]} title="Gallery" intro="Manage the island gallery, image order, captions and lightbox photographs." /> },
   { id: "media", label: "Media library", icon: Images, render: () => <MediaTab /> },
+  { id: "booking", label: "Booking links", icon: CalendarCheck, render: () => <BookingLinksTab /> },
   { id: "contact", label: "Contact & social media", icon: Share2, render: () => <ContactTab /> },
+  { id: "navigation", label: "Navigation & footer", icon: PanelTop, render: () => <NavigationFooterTab /> },
+  { id: "theme", label: "Theme & branding", icon: Palette, render: () => <ThemeTab /> },
+  { id: "seo", label: "SEO & social", icon: Search, render: () => <SeoSocialTab /> },
   { id: "agent", label: "AI agent & WhatsApp", icon: Bot, render: () => <AgentTab /> },
   { id: "settings", label: "Publish & settings", icon: Settings, render: () => <SettingsTab /> },
 ];
@@ -129,7 +143,7 @@ function AdminPanel() {
   const tab = TABS.find((t) => t.id === admin.tab) ?? TABS[0];
   return (
     <aside aria-label="Site editor" className="admin-ui fixed inset-y-0 right-0 z-[80] flex w-full border-l border-zinc-200 bg-zinc-50 text-zinc-900 shadow-2xl lg:w-[460px]">
-      <nav aria-label="Editor sections" className="flex w-14 shrink-0 flex-col items-center gap-1 bg-zinc-950 py-3">
+      <nav aria-label="Editor sections" className="no-scrollbar flex w-14 shrink-0 flex-col items-center gap-1 overflow-y-auto bg-zinc-950 py-3">
         <span className="mb-2 grid size-9 place-items-center rounded-lg bg-emerald-600 text-[13px] font-bold text-white" aria-hidden>
           CC
         </span>
@@ -146,7 +160,7 @@ function AdminPanel() {
             <t.icon className="size-5" />
           </button>
         ))}
-        <button type="button" title="Lock admin" aria-label="Lock admin" onClick={admin.lock} className="mt-auto grid size-10 place-items-center rounded-lg text-zinc-400 transition hover:bg-zinc-900 hover:text-white">
+        <button type="button" title="Lock admin" aria-label="Lock admin" onClick={admin.lock} className="mt-auto grid size-9 shrink-0 place-items-center rounded-lg text-zinc-400 transition hover:bg-zinc-900 hover:text-white">
           <Lock className="size-5" />
         </button>
       </nav>

@@ -129,7 +129,7 @@ export const COLOR_LABELS: { key: ColorKey; label: string; help: string }[] = [
 export const PRESETS: { name: string; colors: Record<ColorKey, string> }[] = [
   {
     name: "Cayo Coco",
-    colors: { ivory: "#fbf7f0", shell: "#f4ece0", sand: "#e8dac4", stone: "#cdbfa9", line: "#e3d7c5", ink: "#1f1a15", muted: "#5c5248", espresso: "#3e2f24", "espresso-deep": "#2a2019", forest: "#3d5a47", "forest-deep": "#2e4537", clay: "#9a4a2e", bark: "#4a2c0d" },
+    colors: { ivory: "#F5F0E5", shell: "#EDE4D3", sand: "#E3D5BC", stone: "#C5B398", line: "#DCD1BD", ink: "#211D19", muted: "#62594F", espresso: "#30271F", "espresso-deep": "#211A15", forest: "#173F32", "forest-deep": "#102D24", clay: "#96533B", bark: "#4A392C" },
   },
   {
     name: "Lagoon",

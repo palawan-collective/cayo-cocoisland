@@ -195,7 +195,7 @@ export function Header({ overlay }: { overlay: boolean }) {
 
         <div className="flex items-center gap-2 sm:gap-3">
           {book.show && book.label ? (
-            <a href={bookHref.href} {...(bookHref.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={buttonClass(light ? "light" : "primary", "min-h-10 px-4 sm:min-h-11 sm:px-5")}>
+            <a href={bookHref.href} {...(bookHref.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={buttonClass(light ? "light" : "primary", "hidden min-h-10 px-4 min-[380px]:inline-flex sm:min-h-11 sm:px-5")}>
               {text(book.label)}
               {bookHref.external ? <ArrowUpRight className="hidden size-4 sm:block" aria-hidden /> : null}
               {bookHref.external ? <span className="sr-only"> (opens in a new tab)</span> : null}
@@ -260,7 +260,7 @@ export function Header({ overlay }: { overlay: boolean }) {
       </div>
 
       {admin.isAdmin ? (
-        <button type="button" onClick={() => admin.openTab("header")} className="admin-ui absolute -bottom-9 left-3 z-10 flex items-center gap-1.5 rounded-md bg-zinc-950/90 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg hover:bg-zinc-900">
+        <button type="button" onClick={() => admin.openTab("navigation")} className="admin-ui absolute -bottom-9 left-3 z-10 flex items-center gap-1.5 rounded-md bg-zinc-950/90 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg hover:bg-zinc-900">
           <PanelTop className="size-3.5" /> Edit header
         </button>
       ) : null}
