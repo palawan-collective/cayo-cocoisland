@@ -1,9 +1,7 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { AdminProvider, useAdmin } from "@/admin/context";
-import { AdminLayer, SectionFrame } from "@/admin/AdminLayer";
 import { CmsProvider, useCms, type ContentSource } from "@/cms/store";
-import { addSection } from "@/cms/ops";
 import { applyTheme } from "@/cms/theme";
 import type { Page, SiteContent } from "@/cms/types";
 import { AgentWidget } from "@/components/AgentWidget";
@@ -13,11 +11,37 @@ import { SectionView } from "@/components/sections";
 import { Buttons, Container, Eyebrow } from "@/components/ui";
 import { RouterProvider, useRoute, useRouteEffects } from "@/lib/router";
 import { useMeta } from "@/lib/useMeta";
+import { useAnalytics } from "@/lib/analytics";
 
 function ThemeApplier() {
   const { content } = useCms();
   useEffect(() => applyTheme(content.theme), [content.theme]);
   return null;
+}
+
+const AdminLayer = lazy(() => import("@/admin/AdminLayer").then((m) => ({ default: m.AdminLayer })));
+const AdminSectionFrame = lazy(() => import("@/admin/AdminLayer").then((m) => ({ default: m.SectionFrame })));
+
+function AdminMount() {
+  const admin = useAdmin();
+  if (!admin.isAdmin && !admin.loginOpen && !admin.typePicker) return null;
+  return (
+    <Suspense fallback={null}>
+      <AdminLayer />
+    </Suspense>
+  );
+}
+
+function AdminAwareSectionFrame({ page, section, index, count, children }: { page: Page; section: Page["sections"][number]; index: number; count: number; children: ReactNode }) {
+  const admin = useAdmin();
+  if (!admin.isAdmin) return section.hidden ? null : <>{children}</>;
+  return (
+    <Suspense fallback={<>{children}</>}>
+      <AdminSectionFrame page={page} section={section} index={index} count={count}>
+        {children}
+      </AdminSectionFrame>
+    </Suspense>
+  );
 }
 
 function EmptyPage({ page }: { page: Page }) {
@@ -29,7 +53,11 @@ function EmptyPage({ page }: { page: Page }) {
         <p className="text-sm text-zinc-600">This page has no sections yet.</p>
         <button
           type="button"
-          onClick={() => admin.pickSectionType((type) => update((d) => void addSection(d, page.id, type)))}
+          onClick={() =>
+            admin.pickSectionType((type) => {
+              void import("@/cms/ops").then(({ addSection }) => update((d) => void addSection(d, page.id, type)));
+            })
+          }
           className="mt-3 inline-flex items-center gap-2 rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
         >
           <Plus className="size-4" /> Add the first section
@@ -45,9 +73,9 @@ function PageView({ page }: { page: Page }) {
   return (
     <>
       {page.sections.map((s, i) => (
-        <SectionFrame key={s.id} page={page} section={s} index={i} count={page.sections.length}>
+        <AdminAwareSectionFrame key={s.id} page={page} section={s} index={i} count={page.sections.length}>
           <SectionView section={s} page={page} isFirst={s.id === firstVisible} />
-        </SectionFrame>
+        </AdminAwareSectionFrame>
       ))}
       {admin.isAdmin && !page.sections.length ? <EmptyPage page={page} /> : null}
     </>
@@ -83,9 +111,10 @@ function Shell() {
   const page = content.pages.find((p) => p.slug === route.path) ?? (route.fromPathname ? content.pages.find((p) => p.slug === "/") : undefined);
   useMeta(
     page
-      ? { title: page.seoTitle || page.title, description: page.seoDescription, suffix: content.site.fullName }
-      : { title: "Page not found", description: "The page you were looking for could not be found.", suffix: content.site.fullName },
+      ? { title: page.seoTitle || page.title, description: page.seoDescription }
+      : { title: "Page not found", description: "The page you were looking for could not be found." },
   );
+  useAnalytics(content.site, route.path);
   const first = page?.sections.find((s) => !s.hidden);
   const overlay = !!first && (first.type === "hero" || first.type === "banner") && content.header.transparentOnHero;
   return (
@@ -97,14 +126,14 @@ function Shell() {
       </main>
       <Footer />
       <AgentWidget />
-      <AdminLayer />
+      <AdminMount />
     </>
   );
 }
 
-export default function App({ initial, source }: { initial: SiteContent; source: ContentSource }) {
+export default function App({ initial, source, notice }: { initial: SiteContent; source: ContentSource; notice?: string }) {
   return (
-    <CmsProvider initial={initial} source={source}>
+    <CmsProvider initial={initial} source={source} notice={notice}>
       <RouterProvider>
         <AdminProvider>
           <Shell />

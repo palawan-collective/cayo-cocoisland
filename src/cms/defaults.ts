@@ -10,12 +10,21 @@ export const DEFAULT_SITE: SiteSettings = {
   fullName: "Cayo Coco Island Glamping",
   tagline: "Escape, relax, breathe",
   email: "hello@cayococoisland.com",
+  phone: "+63 956 912 7483",
   whatsappNumber: "639569127483",
   whatsappDisplay: "+63 956 912 7483",
   whatsappMessage: "Hello Cayo Coco! I have a question about staying with you.",
   address: "Barangonan, Linapacan, Palawan, Philippines 5314",
+  streetAddress: "Barangonan",
+  addressLocality: "Linapacan",
+  addressRegion: "Palawan",
+  postalCode: "5314",
+  addressCountry: "PH",
   bookingUrl: "https://beds24.com/booking2.php?propid=278569",
   siteUrl: "https://cayococoisland.com",
+  ogImage:
+    "https://assets.zyrosite.com/cdn-cgi/image/format=jpeg,w=1200,h=630,fit=crop/YKbrlWyP5BUGlPjj/cayo_coco_edit-03531-AwvrJ6W18kTkv2DP.jpg",
+  analyticsId: "G-ZBRZ6BBF4B",
   inquiryRooms: [
     "Mango Bungalow – Large double bed and shared bathroom",
     "Coconut Cottage – King bed and shared bathroom",
@@ -75,7 +84,7 @@ export const DEFAULT_FOOTER: FooterSettings = {
     { title: "Discover", links: [{ label: "Island Experience", url: "#/the-island" }, { label: "Activities", url: "#/activities" }, { label: "About us", url: "#/about-us-and-faqs" }] },
     { title: "Plan", links: [{ label: "Contact & Travel", url: "#/contact-and-travel" }, { label: "FAQs", url: "#/faqs-guests" }, { label: "Terms & privacy", url: "#/privacy-policy-and-terms-and-conditions" }] },
   ],
-  copyright: "© {year} Cayo Coco Island Glamping · Linapacan, Palawan, Philippines",
+  copyright: "© {year} {fullName} · {address}",
   bottomLink: { label: "Check availability & book online", url: "{booking}" },
 };
 
@@ -111,6 +120,12 @@ export const DEFAULT_AGENT: AgentConfig = {
   proxyUrl: "",
   handoff: true,
   handoffLabel: "Continue on WhatsApp",
+  staffWhatsapp: "",
+  handoffReply: "I can connect you with our team. Please message us on WhatsApp or email {email}.",
+  handoffNotifiedReply:
+    "I've let the {name} team know — a member of staff will reply here as soon as possible. For anything urgent, email {email}.",
+  nonTextReply: "Thanks for your message! I can only read text here. Please send a text message or email {email}.",
+  errorReply: "Sorry, I'm having trouble answering right now. Please try again or email {email}.",
 };
 
 export function defaultContent(): SiteContent {

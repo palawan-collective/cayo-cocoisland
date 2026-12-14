@@ -44,6 +44,7 @@ export const BODY_FONTS: FontDef[] = [
 
 const ALL_FONTS = [...HEADING_FONTS, ...BODY_FONTS];
 const fontDef = (name: string) => ALL_FONTS.find((f) => f.name === name);
+export const isKnownFont = (name: string) => !!fontDef(name);
 
 export function fontHref(names: string[]) {
   const families = Array.from(new Set(names.filter(Boolean))).map((n) => {
@@ -60,12 +61,17 @@ const SIZES: Record<Theme["buttons"]["size"], [string, string, string]> = {
   lg: ["3.5rem", "1.9rem", "0.9rem"],
 };
 
+const safeColor = (value: string) => !value || /^(?:#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([0-9.,%\s/-]+\)|[a-z]{3,20})$/i.test(value.trim());
+const safeFont = (name: string, fallback: string) => (fontDef(name) ? name : fallback);
+
 export function applyTheme(t: Theme) {
   const root = document.documentElement;
   const s = root.style;
-  for (const [k, v] of Object.entries(t.colors)) if (v) s.setProperty(`--color-${k}`, v);
-  s.setProperty("--font-serif", `"${t.fonts.heading}", ${fontDef(t.fonts.heading)?.fallback ?? SERIF}`);
-  s.setProperty("--font-sans", `"${t.fonts.body}", ${fontDef(t.fonts.body)?.fallback ?? SANS}`);
+  for (const [k, v] of Object.entries(t.colors)) if (safeColor(v) && v) s.setProperty(`--color-${k}`, v);
+  const heading = safeFont(t.fonts.heading, "Newsreader");
+  const body = safeFont(t.fonts.body, "Hanken Grotesk");
+  s.setProperty("--font-serif", `"${heading}", ${fontDef(heading)?.fallback ?? SERIF}`);
+  s.setProperty("--font-sans", `"${body}", ${fontDef(body)?.fallback ?? SANS}`);
   s.setProperty("--heading-weight", String(t.fonts.headingWeight || 400));
   s.setProperty("--type-scale", String(t.fonts.headingScale || 1));
   s.setProperty("--body-scale", String(t.fonts.bodyScale || 1));
@@ -80,9 +86,11 @@ export function applyTheme(t: Theme) {
   s.setProperty("--btn-weight", String(b.weight || 600));
   s.setProperty("--btn-tracking", `${b.uppercase ? b.tracking : Math.min(b.tracking, 0.04)}em`);
   s.setProperty("--btn-transform", b.uppercase ? "uppercase" : "none");
-  s.setProperty("--btn-primary", b.primary || "var(--color-forest)");
-  s.setProperty("--btn-primary-hover", b.primary ? `color-mix(in oklab, ${b.primary} 80%, black)` : "var(--color-forest-deep)");
-  s.setProperty("--btn-primary-fg", b.primaryText || "var(--color-ivory)");
+  const primary = safeColor(b.primary) ? b.primary : "";
+  const primaryText = safeColor(b.primaryText) ? b.primaryText : "";
+  s.setProperty("--btn-primary", primary || "var(--color-forest)");
+  s.setProperty("--btn-primary-hover", primary ? `color-mix(in oklab, ${primary} 80%, black)` : "var(--color-forest-deep)");
+  s.setProperty("--btn-primary-fg", primaryText || "var(--color-ivory)");
   s.setProperty("--btn-shadow", b.shadow ? "0 12px 26px -14px rgb(0 0 0 / 0.55)" : "none");
 
   s.setProperty("--container", `${t.layout.container || 1320}px`);
@@ -90,7 +98,7 @@ export function applyTheme(t: Theme) {
   s.setProperty("--img-radius", `${t.layout.imageRadius ?? 0}px`);
   root.classList.toggle("no-anim", !t.layout.animations);
 
-  const href = fontHref([t.fonts.heading, t.fonts.body]);
+  const href = fontHref([heading, body]);
   let link = document.getElementById("cms-fonts") as HTMLLinkElement | null;
   if (!link) {
     link = document.createElement("link");

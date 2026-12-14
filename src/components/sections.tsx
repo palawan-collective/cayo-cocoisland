@@ -2,6 +2,7 @@ import type { JSX, ReactNode } from "react";
 import { ArrowRight, Check, Mail, Minus, Plus } from "lucide-react";
 import { cn } from "@/utils/cn";
 import { useCms, useSite } from "@/cms/store";
+import { fillSectionData } from "@/cms/text";
 import { Icon } from "@/cms/icons";
 import { whatsappLink } from "@/cms/links";
 import type { ImageRef, Page, Section as SectionT, SectionData, SectionType, Tone } from "@/cms/types";
@@ -1051,6 +1052,9 @@ const RENDERERS: Record<SectionType, (p: P) => JSX.Element | null> = {
 };
 
 export function SectionView({ section, page, isFirst }: { section: SectionT; page: Page; isFirst: boolean }) {
+  const site = useSite();
   const R = RENDERERS[section.type];
-  return R ? <R s={section} page={page} isFirst={isFirst} /> : null;
+  // Editors keep the raw placeholders; the public preview resolves them from current site settings.
+  const resolved = { ...section, data: fillSectionData(section.data, site) };
+  return R ? <R s={resolved} page={page} isFirst={isFirst} /> : null;
 }

@@ -29,7 +29,7 @@ function LoginDialog() {
   const admin = useAdmin();
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   const lockedFor = Math.max(0, Math.ceil((lockState().until - now) / 1000));
   useEffect(() => {
     if (!lockedFor) return;

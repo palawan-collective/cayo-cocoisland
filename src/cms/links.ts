@@ -15,12 +15,14 @@ export type ResolvedUrl = { href: string; external: boolean; internal: boolean; 
  *  {booking}                           booking engine from Contact settings
  *  {whatsapp} · {whatsapp:Hello!}      WhatsApp chat (optional pre-filled text)
  *  {email} · {email:Subject}           email with optional subject
+ *  {phone}                             telephone call
  *  https://… · mailto: · tel:          as-is
  */
 export function resolveUrl(raw: string | undefined, site: SiteSettings, currentPath = "/"): ResolvedUrl {
   const u = (raw ?? "").trim();
   if (!u) return { href: "#", external: false, internal: false, kind: "none" };
   if (u === "{booking}") return { href: site.bookingUrl, external: true, internal: false, kind: "booking" };
+  if (u === "{phone}") return { href: `tel:${(site.phone || site.whatsappDisplay).replace(/[^\d+]/g, "")}`, external: false, internal: false, kind: "phone" };
   let m = u.match(/^\{whatsapp(?::([\s\S]*))?\}$/);
   if (m) return { href: whatsappLink(site, m[1] || undefined), external: true, internal: false, kind: "whatsapp" };
   m = u.match(/^\{email(?::([\s\S]*))?\}$/);

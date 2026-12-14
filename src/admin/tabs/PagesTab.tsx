@@ -82,7 +82,6 @@ function SectionEditor({ page, section: s, index, count, open, onToggle }: { pag
 function PageSettings({ page }: { page: Page }) {
   const { update } = useCms();
   const [slug, setSlug] = useState(page.slug);
-  useEffect(() => setSlug(page.slug), [page.slug]);
   const mut = (fn: (p: Page) => void) =>
     update((d) => {
       const p = findPage(d, page.id);
@@ -130,23 +129,24 @@ export function PagesTab() {
   const { content, update } = useCms();
   const admin = useAdmin();
   const { path } = useRoute();
-  const [pageId, setPageId] = useState(() => (content.pages.find((p) => p.slug === path) ?? content.pages[0])?.id);
+  const [picked, setPicked] = useState<{ id: string; atPath: string } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
-
-  useEffect(() => {
-    const p = content.pages.find((x) => x.slug === path);
-    if (p) setPageId(p.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path]);
+  const routePageId = (content.pages.find((p) => p.slug === path) ?? content.pages[0])?.id;
+  const pickedExists = picked && content.pages.some((p) => p.id === picked.id);
+  const pageId = pickedExists && picked.atPath === path ? picked.id : routePageId ?? (pickedExists ? picked.id : undefined);
 
   useEffect(() => {
     if (!admin.focus) return;
-    setPageId(admin.focus.pageId);
-    setOpenId(admin.focus.sectionId);
-    const id = admin.focus.sectionId;
-    const t = window.setTimeout(() => document.getElementById(`ed-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    const focus = admin.focus;
+    const targetPath = content.pages.find((p) => p.id === focus.pageId)?.slug ?? path;
+    const t = window.setTimeout(() => {
+      setPicked({ id: focus.pageId, atPath: targetPath });
+      setOpenId(focus.sectionId);
+      document.getElementById(`ed-${focus.sectionId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
     return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [admin.focus]);
 
   const page = content.pages.find((p) => p.id === pageId) ?? content.pages[0];
@@ -156,9 +156,9 @@ export function PagesTab() {
     window.location.hash = p.slug;
   };
   const selectPage = (id: string) => {
-    setPageId(id);
-    setOpenId(null);
     const p = content.pages.find((x) => x.id === id);
+    setPicked({ id, atPath: p?.slug ?? path });
+    setOpenId(null);
     if (p) go(p);
   };
   const newPage = () => {
@@ -169,7 +169,7 @@ export function PagesTab() {
       box.page = addPage(d, title.trim());
     });
     if (box.page) {
-      setPageId(box.page.id);
+      setPicked({ id: box.page.id, atPath: box.page.slug });
       go(box.page);
     }
   };
@@ -179,7 +179,7 @@ export function PagesTab() {
       box.page = duplicatePage(d, page.id);
     });
     if (box.page) {
-      setPageId(box.page.id);
+      setPicked({ id: box.page.id, atPath: box.page.slug });
       go(box.page);
     }
   };
@@ -237,7 +237,7 @@ export function PagesTab() {
           ) : null}
         </div>
       </div>
-      {showSettings ? <PageSettings page={page} /> : null}
+      {showSettings ? <PageSettings key={page.id} page={page} /> : null}
 
       <div>
         <div className="mb-2 flex items-baseline justify-between">

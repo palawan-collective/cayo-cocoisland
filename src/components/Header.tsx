@@ -5,6 +5,7 @@ import { useAdmin } from "@/admin/context";
 import { useCms } from "@/cms/store";
 import { Icon } from "@/cms/icons";
 import { internalPath, resolveUrl, whatsappLink } from "@/cms/links";
+import { fillSiteText } from "@/cms/text";
 import type { NavLink } from "@/cms/types";
 import { useRoute } from "@/lib/router";
 import { SmartLink } from "./SmartLink";
@@ -13,6 +14,7 @@ import { Logo, buttonClass } from "./ui";
 export function Header({ overlay }: { overlay: boolean }) {
   const { content } = useCms();
   const { header, site } = content;
+  const text = (value: string) => fillSiteText(value, site);
   const admin = useAdmin();
   const { path } = useRoute();
   const [scrolled, setScrolled] = useState(false);
@@ -40,6 +42,8 @@ export function Header({ overlay }: { overlay: boolean }) {
   }, [header.announcement.enabled]);
 
   useEffect(() => {
+    // Close open navigation after route changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMobileOpen(false);
     setOpenGroup(null);
   }, [path]);
@@ -128,10 +132,10 @@ export function Header({ overlay }: { overlay: boolean }) {
         <div className="on-dark bg-espresso-deep px-5 py-2 text-center text-sm text-ivory">
           {header.announcement.url ? (
             <SmartLink url={header.announcement.url} className="underline-offset-4 hover:underline">
-              {header.announcement.text}
+              {text(header.announcement.text)}
             </SmartLink>
           ) : (
-            header.announcement.text
+            text(header.announcement.text)
           )}
         </div>
       ) : null}
@@ -162,7 +166,7 @@ export function Header({ overlay }: { overlay: boolean }) {
                     onClick={(e) => setOpenGroup((g) => (g === i && e.detail === 0 ? null : i))}
                     className={linkCls(groupActive(item))}
                   >
-                    {item.label}
+                    {text(item.label)}
                     <ChevronDown className={cn("size-4 transition-transform", openGroup === i && "rotate-180")} aria-hidden />
                   </button>
                   <div id={`menu-${i}`} className={cn("absolute left-1/2 top-full w-72 -translate-x-1/2 pt-3 transition-all duration-200", openGroup === i ? "visible opacity-100" : "invisible -translate-y-1 opacity-0")}>
@@ -170,8 +174,8 @@ export function Header({ overlay }: { overlay: boolean }) {
                       {item.children.map((c, j) => (
                         <li key={j}>
                           <SmartLink url={c.url} ariaCurrent={isActive(c.url) ? "page" : undefined} className={cn("block rounded-[2px] px-4 py-3 transition-colors hover:bg-shell", isActive(c.url) && "bg-shell")}>
-                            <span className="block font-medium">{c.label}</span>
-                            {c.description ? <span className="mt-0.5 block text-sm text-muted">{c.description}</span> : null}
+                            <span className="block font-medium">{text(c.label)}</span>
+                            {c.description ? <span className="mt-0.5 block text-sm text-muted">{text(c.description)}</span> : null}
                           </SmartLink>
                         </li>
                       ))}
@@ -181,7 +185,7 @@ export function Header({ overlay }: { overlay: boolean }) {
               ) : (
                 <li key={i}>
                   <SmartLink url={item.url} ariaCurrent={isActive(item.url) ? "page" : undefined} className={linkCls(isActive(item.url))}>
-                    {item.label}
+                    {text(item.label)}
                   </SmartLink>
                 </li>
               ),
@@ -192,7 +196,7 @@ export function Header({ overlay }: { overlay: boolean }) {
         <div className="flex items-center gap-2 sm:gap-3">
           {book.show && book.label ? (
             <a href={bookHref.href} {...(bookHref.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={buttonClass(light ? "light" : "primary", "min-h-10 px-4 sm:min-h-11 sm:px-5")}>
-              {book.label}
+              {text(book.label)}
               {bookHref.external ? <ArrowUpRight className="hidden size-4 sm:block" aria-hidden /> : null}
               {bookHref.external ? <span className="sr-only"> (opens in a new tab)</span> : null}
             </a>
@@ -217,12 +221,12 @@ export function Header({ overlay }: { overlay: boolean }) {
             {nav.map((item, i) =>
               item.children?.length ? (
                 <li key={i} className="py-4">
-                  <p className="text-eyebrow font-semibold uppercase text-muted">{item.label}</p>
+                  <p className="text-eyebrow font-semibold uppercase text-muted">{text(item.label)}</p>
                   <ul className="mt-2">
                     {item.children.map((c, j) => (
                       <li key={j}>
                         <SmartLink url={c.url} ariaCurrent={isActive(c.url) ? "page" : undefined} className={cn("flex min-h-12 items-center font-serif text-[1.65rem] leading-tight", isActive(c.url) ? "text-forest" : "text-ink")}>
-                          {c.label}
+                          {text(c.label)}
                         </SmartLink>
                       </li>
                     ))}
@@ -231,7 +235,7 @@ export function Header({ overlay }: { overlay: boolean }) {
               ) : (
                 <li key={i} className="py-2">
                   <SmartLink url={item.url} ariaCurrent={isActive(item.url) ? "page" : undefined} className={cn("flex min-h-12 items-center font-serif text-[1.65rem] leading-tight", isActive(item.url) ? "text-forest" : "text-ink")}>
-                    {item.label}
+                    {text(item.label)}
                   </SmartLink>
                 </li>
               ),
@@ -240,7 +244,7 @@ export function Header({ overlay }: { overlay: boolean }) {
           <div className="mt-auto flex flex-col gap-3 pt-8">
             {book.show && book.label ? (
               <a href={bookHref.href} {...(bookHref.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={buttonClass("primary", "w-full")}>
-                {book.label} <ArrowUpRight className="size-4" aria-hidden />
+                {text(book.label)} <ArrowUpRight className="size-4" aria-hidden />
               </a>
             ) : null}
             <div className="grid grid-cols-2 gap-3">

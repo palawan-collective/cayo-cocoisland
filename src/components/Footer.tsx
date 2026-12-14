@@ -3,6 +3,7 @@ import { useAdmin } from "@/admin/context";
 import { useCms } from "@/cms/store";
 import { Icon } from "@/cms/icons";
 import { whatsappLink } from "@/cms/links";
+import { fillSiteText } from "@/cms/text";
 import { ContactForm, NewsletterForm } from "./Forms";
 import { SmartLink } from "./SmartLink";
 import { Container, Logo } from "./ui";
@@ -13,8 +14,9 @@ export function Footer() {
   const { content } = useCms();
   const { footer, site, social } = content;
   const admin = useAdmin();
+  const text = (value: string) => fillSiteText(value, site);
   const columns = footer.columns.filter((c) => c.title || c.links.length);
-  const copyright = footer.copyright.split("{year}").join(String(new Date().getFullYear()));
+  const copyright = text(footer.copyright).split("{year}").join(String(new Date().getFullYear()));
   return (
     <footer data-fab-hide className="on-dark relative bg-espresso-deep text-ivory" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">
@@ -29,7 +31,7 @@ export function Footer() {
         <div className="grid gap-12 border-b border-ivory/10 pb-14 lg:grid-cols-12 lg:gap-10">
           <div className={footer.contactForm.show ? "lg:col-span-4" : "lg:col-span-12"}>
             <Logo light />
-            {footer.about ? <p className="mt-6 max-w-sm whitespace-pre-line text-ivory/75">{footer.about}</p> : null}
+            {footer.about ? <p className="mt-6 max-w-sm whitespace-pre-line text-ivory/75">{text(footer.about)}</p> : null}
             {footer.showContactDetails ? (
               <dl className="mt-8 grid gap-5 text-[0.9375rem]">
                 {site.email ? (
@@ -75,8 +77,8 @@ export function Footer() {
           </div>
           {footer.contactForm.show ? (
             <div className="lg:col-span-7 lg:col-start-6">
-              {footer.contactForm.title ? <h3 className="font-serif text-h3">{footer.contactForm.title}</h3> : null}
-              {footer.contactForm.text ? <p className="mt-3 max-w-xl text-ivory/75">{footer.contactForm.text}</p> : null}
+              {footer.contactForm.title ? <h3 className="font-serif text-h3">{text(footer.contactForm.title)}</h3> : null}
+              {footer.contactForm.text ? <p className="mt-3 max-w-xl text-ivory/75">{text(footer.contactForm.text)}</p> : null}
               <div className="mt-8">
                 <ContactForm dark idPrefix="footer-contact" />
               </div>
@@ -86,8 +88,8 @@ export function Footer() {
         <div className="grid gap-12 py-14 lg:grid-cols-12 lg:gap-10">
           {footer.newsletter.show ? (
             <div className="lg:col-span-4">
-              {footer.newsletter.title ? <h3 className="font-serif text-h3">{footer.newsletter.title}</h3> : null}
-              {footer.newsletter.text ? <p className="mt-3 text-ivory/75">{footer.newsletter.text}</p> : null}
+              {footer.newsletter.title ? <h3 className="font-serif text-h3">{text(footer.newsletter.title)}</h3> : null}
+              {footer.newsletter.text ? <p className="mt-3 text-ivory/75">{text(footer.newsletter.text)}</p> : null}
               <div className="mt-6">
                 <NewsletterForm dark idPrefix="footer-newsletter" />
               </div>
@@ -97,14 +99,14 @@ export function Footer() {
             <nav aria-label="Footer" className={footer.newsletter.show ? "grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7 lg:col-start-6" : "grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-12 lg:grid-cols-4"}>
               {columns.map((col, i) => (
                 <div key={i}>
-                  {col.title ? <h3 className="text-eyebrow font-semibold uppercase text-sand">{col.title}</h3> : null}
+                  {col.title ? <h3 className="text-eyebrow font-semibold uppercase text-sand">{text(col.title)}</h3> : null}
                   <ul className="mt-4 grid gap-1">
                     {col.links
                       .filter((l) => l.label)
                       .map((l, j) => (
                         <li key={j}>
                           <SmartLink url={l.url} className="inline-flex min-h-10 items-center text-ivory/85 underline-offset-4 hover:text-ivory hover:underline">
-                            {l.label}
+                            {text(l.label)}
                           </SmartLink>
                         </li>
                       ))}
@@ -120,7 +122,7 @@ export function Footer() {
           <p>{copyright}</p>
           {footer.bottomLink.label ? (
             <SmartLink url={footer.bottomLink.url} className="font-semibold text-ivory underline-offset-4 hover:underline">
-              {footer.bottomLink.label}
+              {text(footer.bottomLink.label)}
             </SmartLink>
           ) : null}
         </Container>

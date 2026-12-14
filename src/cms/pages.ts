@@ -17,7 +17,7 @@ const cta = (image: ImageRef) =>
     eyebrow: "Cayo Coco · Linapacan, Palawan",
     title: "Ready to start your island adventure?",
     body: "Select your room and dates online, or get in touch — for last-minute bookings within 48 hours, please contact us directly.",
-    note: "Prefer to chat? [WhatsApp +63 956 912 7483]({whatsapp})",
+    note: "Prefer to chat? [WhatsApp {whatsapp}]({whatsapp})",
     buttons: [BOOK(), B("Make an inquiry", "#/contact-and-travel?s=inquiry", "outlineLight")],
     align: "center",
     size: "medium",
@@ -37,7 +37,7 @@ export function defaultPages(): Page[] {
       id: "home",
       slug: "/",
       title: "The Experience",
-      seoTitle: "Cayo Coco Island Glamping | Island Retreat in Linapacan, Palawan",
+      seoTitle: "{fullName} | Island Retreat in Linapacan, Palawan",
       seoDescription:
         "A retreat from the crowds and a place for nature lovers. Full-board island glamping with our own beachfront and home reef on Barangonan Island, Linapacan — between El Nido and Coron, Palawan.",
       sections: [
@@ -818,7 +818,7 @@ export function defaultPages(): Page[] {
       title: "Contact & Travel",
       seoTitle: "Contact & Travel — Send an Inquiry",
       seoDescription:
-        "Send your inquiry to Cayo Coco, message us on WhatsApp (+63 956 912 7483) or email hello@cayococoisland.com. Find us on Barangonan Island, Linapacan, between El Nido and Coron.",
+        "Send your inquiry to Cayo Coco, message us on WhatsApp ({whatsapp}) or email {email}. Find us at {address}.",
       sections: [
         S(
           "pageHeader",
@@ -910,7 +910,7 @@ export function defaultPages(): Page[] {
               { heading: "7. Your rights", body: "You have the right to:\n\n- **Access and Correct:** Request access to the personal information we hold about you and request corrections if the information is inaccurate or incomplete.\n- **Withdraw Consent:** Withdraw your consent to the use of your personal information for marketing purposes at any time.\n- **Data Portability:** Request the transfer of your personal data to another service provider.\n- **Delete Data:** Request that we delete your personal information, subject to any legal obligations requiring its retention.\n\nTo exercise any of these rights, please contact us using the contact information provided below." },
               { heading: "8. Third-party links", body: "Our website may contain links to third-party websites that are not operated by us. We are not responsible for the privacy practices of these external sites, and we encourage you to review their privacy policies when visiting them." },
               { heading: "9. Changes to this privacy policy", body: "We reserve the right to update or modify this Privacy Policy at any time. Any changes will be posted on this page with an updated effective date. We encourage you to review this policy periodically to stay informed about how we are protecting your information." },
-              { heading: "10. Contact us", body: "If you have any questions, concerns, or requests regarding this Privacy Policy or the handling of your personal data, please contact us at:\n\n- **Email:** [hello@cayococoisland.com](mailto:hello@cayococoisland.com)\n- **Address:** Barangonan, Linapacan, Palawan, Philippines 5314" },
+              { heading: "10. Contact us", body: "If you have any questions, concerns, or requests regarding this Privacy Policy or the handling of your personal data, please contact us at:\n\n- **Email:** [{email}]({email})\n- **Address:** {address}" },
             ],
           },
           { anchor: "privacy", spacing: "flush" },
