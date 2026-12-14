@@ -51,7 +51,7 @@ function Honeypot() {
     <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
       <label>
         Leave this field empty
-        <input type="text" name="company" tabIndex={-1} autoComplete="off" />
+        <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" />
       </label>
     </div>
   );
@@ -136,10 +136,9 @@ function useFormController<T extends Record<string, string>>(opts: { initial: T;
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key, e.target.value),
     "aria-invalid": errors[key] ? true : undefined,
   });
-  const submit = (run: (v: T) => Promise<SubmitOutcome>) => async (ev: FormEvent<HTMLFormElement>) => {
+  const submit = (run: (v: T, honeypot: string) => Promise<SubmitOutcome>) => async (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
-    const hp = ev.currentTarget.elements.namedItem("company") as HTMLInputElement | null;
-    if (hp?.value) return;
+    const hp = ev.currentTarget.elements.namedItem("_gotcha") as HTMLInputElement | null;
     setAttempted(true);
     const e = opts.validate(values);
     setErrors(e);
@@ -151,7 +150,7 @@ function useFormController<T extends Record<string, string>>(opts: { initial: T;
     }
     setBusy(true);
     setOutcome(null);
-    const result = await run(values);
+    const result = await run(values, hp?.value ?? "");
     setBusy(false);
     setOutcome(result);
     if (result.type === "sent") {
@@ -196,7 +195,10 @@ const TOPICS: Record<string, string> = {
   dining: "Hello! I have a question about dining at the Kingfisher Restaurant.",
 };
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+};
 
 /* ───────────── Booking inquiry ───────────── */
 
@@ -209,7 +211,7 @@ export function InquiryForm({ idPrefix = "inquiry" }: { idPrefix?: string }) {
   const f = useFormController({
     idPrefix,
     initial: { name: "", arrival: "", departure: "", email: "", message: TOPICS[topic] ?? "" },
-    order: ["name", "departure", "email", "message"],
+    order: ["name", "arrival", "departure", "email", "message"],
     validate: (v) => ({
       name: v.name.trim() ? undefined : "Please enter your name.",
       departure: v.arrival && v.departure && v.departure <= v.arrival ? "Your departure date must be after your arrival date." : undefined,
@@ -228,7 +230,7 @@ export function InquiryForm({ idPrefix = "inquiry" }: { idPrefix?: string }) {
   }, [topic]);
 
   const toggleRoom = (room: string) => setRooms((r) => (r.includes(room) ? r.filter((x) => x !== room) : [...r, room]));
-  const onSubmit = f.submit(async (v) => {
+  const onSubmit = f.submit(async (v, honeypot) => {
     const result = await submitForm(
       "inquiry",
       `Booking inquiry – ${v.name.trim()}`,
@@ -241,6 +243,7 @@ export function InquiryForm({ idPrefix = "inquiry" }: { idPrefix?: string }) {
         ["Message", v.message.trim()],
       ],
       site.email,
+      honeypot,
     );
     if (result.type === "sent") setRooms([]);
     return result;
@@ -316,7 +319,7 @@ export function ContactForm({ idPrefix = "contact", dark }: { idPrefix?: string;
       message: v.message.trim() ? undefined : "Please enter your message.",
     }),
   });
-  const onSubmit = f.submit((v) =>
+  const onSubmit = f.submit((v, honeypot) =>
     submitForm(
       "contact",
       `Website enquiry – ${v.name.trim()}`,
@@ -326,6 +329,7 @@ export function ContactForm({ idPrefix = "contact", dark }: { idPrefix?: string;
         ["Message", v.message.trim()],
       ],
       site.email,
+      honeypot,
     ),
   );
   const e = f.errors;
@@ -358,7 +362,7 @@ export function ContactForm({ idPrefix = "contact", dark }: { idPrefix?: string;
 export function NewsletterForm({ idPrefix = "newsletter", dark }: { idPrefix?: string; dark?: boolean }) {
   const site = useSite();
   const f = useFormController({ idPrefix, initial: { email: "" }, order: ["email"], validate: (v) => ({ email: emailError(v.email) }) });
-  const onSubmit = f.submit((v) =>
+  const onSubmit = f.submit((v, honeypot) =>
     submitForm(
       "newsletter",
       "Newsletter subscription",
@@ -367,6 +371,7 @@ export function NewsletterForm({ idPrefix = "newsletter", dark }: { idPrefix?: s
         ["Request", `Please add this email address to the ${site.name} newsletter.`],
       ],
       site.email,
+      honeypot,
     ),
   );
   return (

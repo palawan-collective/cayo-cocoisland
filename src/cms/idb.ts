@@ -134,7 +134,8 @@ const toBlob = (c: HTMLCanvasElement, type: string, q: number) => new Promise<Bl
 export async function processImage(file: File): Promise<MediaRecord> {
   const base = { id: uid(), name: file.name.replace(/\.[^.]+$/, "") || "image", created: Date.now() };
   if (!file.type.startsWith("image/")) throw new Error(`${file.name} is not an image`);
-  if (file.type === "image/svg+xml" || file.type === "image/gif") {
+  if (file.type === "image/svg+xml") throw new Error(`${file.name} is an SVG. Please export it as a PNG, JPEG or WebP image before uploading.`);
+  if (file.type === "image/gif") {
     const d = await decode(file).catch(() => ({ w: 0, h: 0, img: null as never }));
     return { ...base, type: file.type, size: file.size, w: d.w, h: d.h, blob: file };
   }

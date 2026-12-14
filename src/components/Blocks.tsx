@@ -12,7 +12,7 @@ import { Img } from "./ui";
 /* ───────────── Info list ───────────── */
 
 export type InfoItem = { title?: string; text?: string; icon?: string };
-export type InfoStyle = "list" | "cards" | "numbered";
+export type InfoStyle = "list" | "cards" | "numbered" | "editorial";
 
 const GRID: Record<number, string> = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 xl:grid-cols-4" };
 
@@ -35,6 +35,26 @@ export function InfoList({
   const accent = dark ? "text-sand" : "text-forest";
   const body = cn("text-base leading-relaxed", dark ? "text-ivory/80" : "text-muted");
   const delay = (i: number) => stagger(columns > 1 ? i % columns : i, 70);
+
+  if (style === "editorial") {
+    return (
+      <dl className={cn("grid gap-x-12", grid, className)}>
+        {list.map((it, i) => (
+          <Reveal key={i} delay={delay(i)} y={14} className={cn("group grid grid-cols-[2.5rem_1fr] gap-x-4 border-t py-6 sm:grid-cols-[3.25rem_1fr] sm:gap-x-6 sm:py-7", dark ? "border-ivory/20" : "border-ink/15")}>
+            <span aria-hidden className={cn("pt-1 font-serif text-[1.35rem] italic leading-none tnum", accent)}>
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <div>
+              <dt className={cn("font-serif text-[1.45rem] leading-snug sm:text-[1.6rem]", dark ? "text-ivory" : "text-ink")}>{it.title}</dt>
+              <dd className={cn("mt-2 max-w-xl", body)}>
+                <Md text={it.text} className="space-y-3" />
+              </dd>
+            </div>
+          </Reveal>
+        ))}
+      </dl>
+    );
+  }
 
   if (style === "cards") {
     return (
@@ -159,7 +179,10 @@ export function YouTube({ id, title, className }: { id: string; title: string; c
 
 /* ───────────── Gallery + lightbox ───────────── */
 
-export type GalleryItem = { image?: ImageRef; thumb?: string; src?: string; video?: string; alt: string; href?: string };
+export type GalleryItem = { image?: ImageRef; thumb?: string; src?: string; video?: string; alt: string; href?: string; caption?: string; credit?: string; quote?: string };
+
+const EDITORIAL_SPANS = ["md:col-span-7", "md:col-span-5", "md:col-span-4", "md:col-span-4", "md:col-span-4", "md:col-span-7", "md:col-span-5"];
+const EDITORIAL_RATIOS = ["4 / 3", "3 / 4", "1 / 1", "1 / 1", "1 / 1", "4 / 3", "3 / 4"];
 
 export function Gallery({
   items,
@@ -167,41 +190,55 @@ export function Gallery({
   sizes = "(min-width: 768px) 33vw, 50vw",
   gridClass = "grid-cols-2 md:grid-cols-3",
   className,
+  variant = "grid",
+  showCaptions = false,
 }: {
   items: GalleryItem[];
   ratio?: string;
   sizes?: string;
   gridClass?: string;
   className?: string;
+  variant?: "grid" | "editorial";
+  showCaptions?: boolean;
 }) {
   const [index, setIndex] = useState<number | null>(null);
   if (!items.length) return null;
+  const editorial = variant === "editorial";
   return (
     <>
-      <ul className={cn("grid gap-2 sm:gap-3", gridClass, className)}>
-        {items.map((it, i) => (
-          <li key={`${it.image?.src ?? it.thumb}-${i}`}>
-            <button type="button" onClick={() => setIndex(i)} className="group relative block w-full overflow-hidden rounded-[var(--img-radius,0px)]" aria-label={`View larger: ${it.alt || "photo"}`}>
-              {it.image ? (
-                <Img image={it.image} ratio={ratio} sizes={sizes} alt="" imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
-              ) : (
-                <span className="relative block overflow-hidden bg-sand" style={{ aspectRatio: ratio }}>
-                  <img src={it.thumb} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                </span>
-              )}
-              <span className="pointer-events-none absolute inset-0 bg-espresso-deep/0 transition-colors duration-300 group-hover:bg-espresso-deep/15" aria-hidden />
-              {it.video ? (
-                <span className="absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ivory/90 text-ink" aria-hidden>
-                  <Play className="size-5 translate-x-px fill-current" />
-                </span>
-              ) : (
-                <span className="absolute bottom-2.5 right-2.5 grid size-9 place-items-center rounded-full bg-ivory/90 text-ink opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden>
-                  <Expand className="size-4" />
-                </span>
-              )}
-            </button>
-          </li>
-        ))}
+      <ul className={cn("grid gap-2 sm:gap-3", editorial ? "grid-cols-2 md:grid-cols-12 md:gap-5" : gridClass, className)}>
+        {items.map((it, i) => {
+          const itemRatio = editorial ? EDITORIAL_RATIOS[i % EDITORIAL_RATIOS.length] : ratio;
+          return (
+            <li key={`${it.image?.src ?? it.thumb}-${i}`} className={cn(editorial && "col-span-2", editorial && EDITORIAL_SPANS[i % EDITORIAL_SPANS.length])}>
+              <button type="button" onClick={() => setIndex(i)} className="group relative block w-full overflow-hidden rounded-[var(--img-radius,0px)]" aria-label={`View larger: ${it.alt || "photo"}`}>
+                {it.image ? (
+                  <Img image={it.image} ratio={itemRatio} sizes={sizes} alt="" imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+                ) : (
+                  <span className="relative block overflow-hidden bg-sand" style={{ aspectRatio: itemRatio }}>
+                    <img src={it.thumb} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                  </span>
+                )}
+                <span className="pointer-events-none absolute inset-0 bg-espresso-deep/0 transition-colors duration-300 group-hover:bg-espresso-deep/15" aria-hidden />
+                {it.video ? (
+                  <span className="absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ivory/90 text-ink" aria-hidden>
+                    <Play className="size-5 translate-x-px fill-current" />
+                  </span>
+                ) : (
+                  <span className="absolute bottom-2.5 right-2.5 grid size-9 place-items-center rounded-full bg-ivory/90 text-ink opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden>
+                    <Expand className="size-4" />
+                  </span>
+                )}
+              </button>
+              {showCaptions && (it.caption || it.credit) ? (
+                <div className="mt-3 text-sm leading-relaxed">
+                  {it.quote ? <blockquote className="font-serif text-[1.0625rem] italic leading-snug">“{it.quote}”</blockquote> : it.caption ? <p>{it.caption}</p> : null}
+                  {it.credit ? <p className="mt-1 text-[0.8125rem] not-italic opacity-65">{it.credit}</p> : null}
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
       {index !== null ? <Lightbox items={items} index={index} onIndex={setIndex} onClose={() => setIndex(null)} /> : null}
     </>
@@ -270,7 +307,8 @@ function Lightbox({ items, index, onIndex, onClose }: { items: GalleryItem[]; in
           ) : null}
         </div>
         <p className="px-4 py-4 text-center text-sm text-ivory/80 sm:px-6">
-          {item.alt}
+          {item.quote ? `“${item.quote}”` : item.alt}
+          {item.credit ? <span className="block opacity-75">{item.credit}</span> : null}
           {item.href ? (
             <>
               {" · "}
@@ -295,7 +333,7 @@ const str = (p: FeedPost, ...keys: string[]) => {
   return undefined;
 };
 
-export function InstagramGallery({ fallback, gridClass }: { fallback: GalleryItem[]; gridClass: string }) {
+export function InstagramGallery({ fallback, gridClass, variant = "grid" }: { fallback: GalleryItem[]; gridClass: string; variant?: "grid" | "editorial" }) {
   const [items, setItems] = useState<GalleryItem[] | null>(null);
   useEffect(() => {
     const feed = import.meta.env.VITE_INSTAGRAM_FEED_URL;
@@ -326,5 +364,5 @@ export function InstagramGallery({ fallback, gridClass }: { fallback: GalleryIte
       cancelled = true;
     };
   }, []);
-  return <Gallery items={items ?? fallback} gridClass={gridClass} sizes="(min-width: 1024px) 400px, 33vw" />;
+  return <Gallery items={items ?? fallback} gridClass={gridClass} sizes="(min-width: 1024px) 400px, 33vw" variant={variant} />;
 }

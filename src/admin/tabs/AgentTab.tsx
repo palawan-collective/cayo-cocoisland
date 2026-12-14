@@ -4,8 +4,9 @@ import { cn } from "@/utils/cn";
 import { useCms } from "@/cms/store";
 import { downloadBlob, uid } from "@/cms/idb";
 import { DEFAULT_PERSONA } from "@/cms/defaults";
+import { agentFingerprint } from "@/cms/fingerprint";
 import { Icon } from "@/cms/icons";
-import { number, range, strings, text, textarea, toggle, type Field } from "@/cms/schema";
+import { heading, number, range, strings, text, textarea, toggle, type Field } from "@/cms/schema";
 import type { AgentConfig } from "@/cms/types";
 import { agentLocal, maskKey, useAgentLocal } from "@/agent/local";
 import { chatProxy, checkKey, fetchModels, priceLabel } from "@/agent/openrouter";
@@ -29,6 +30,15 @@ const AGENT_FIELDS: Field[] = [
   number("maxTokens", "Maximum reply length (tokens)", { min: 100, max: 2000, step: 50 }),
   toggle("handoff", "Show “Continue on WhatsApp” in the chat"),
   text("handoffLabel", "Hand-off button label", { when: (v) => v.handoff }),
+  heading("WhatsApp worker messages"),
+  text("staffWhatsapp", "Staff WhatsApp for hand-off alerts", {
+    placeholder: "639569127483",
+    help: "Optional. The generated worker sends hand-off alerts to this number. Leave empty if staff are not notified automatically.",
+  }),
+  textarea("handoffReply", "Hand-off reply when staff were not notified", 3, { help: "Placeholders: {name}, {email}" }),
+  textarea("handoffNotifiedReply", "Hand-off reply after staff were notified", 3, { help: "Placeholders: {name}, {email}" }),
+  textarea("nonTextReply", "Reply to photos, voice notes and other non-text messages", 2, { help: "Placeholders: {name}, {email}" }),
+  textarea("errorReply", "Reply when the AI is unavailable", 2, { help: "Placeholders: {name}, {email}" }),
 ];
 
 const ago = (t: number) => {
@@ -178,8 +188,10 @@ function ModelsCard() {
     }
   };
   useEffect(() => {
-    if (!agentLocal.get().models.length) refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const timer = window.setTimeout(() => {
+      if (!agentLocal.get().models.length) void refresh();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
   const byId = useMemo(() => new Map(local.models.map((m) => [m.id, m])), [local.models]);
   const list = useMemo(() => {
@@ -289,10 +301,33 @@ function ModelsCard() {
   );
 }
 
+type WorkerRecord = { fingerprint: string; at: number };
+const WORKER_KEY = "cc-agent-worker-export";
+
+function readWorkerRecord(): WorkerRecord | null {
+  try {
+    return JSON.parse(localStorage.getItem(WORKER_KEY) || "null") as WorkerRecord | null;
+  } catch {
+    return null;
+  }
+}
+
 function DeployCard() {
   const { content, update } = useCms();
   const [test, setTest] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [workerRecord, setWorkerRecord] = useState<WorkerRecord | null>(readWorkerRecord);
+  const fingerprint = useMemo(() => agentFingerprint(content), [content]);
+  const downloadWorker = () => {
+    downloadBlob(new Blob([buildWorkerScript(content)], { type: "text/javascript" }), "cayo-coco-whatsapp-agent.js");
+    const record = { fingerprint, at: Date.now() };
+    try {
+      localStorage.setItem(WORKER_KEY, JSON.stringify(record));
+    } catch {
+      /* the downloaded worker is still valid */
+    }
+    setWorkerRecord(record);
+  };
   const testEndpoint = async () => {
     setBusy(true);
     setTest(null);
@@ -307,14 +342,25 @@ function DeployCard() {
   };
   return (
     <Card title="WhatsApp & public website chat" help="To answer real WhatsApp guests automatically — and to let every website visitor use the chat — deploy the generated worker. It keeps your keys server-side.">
-      <button type="button" className={primaryBtn} onClick={() => downloadBlob(new Blob([buildWorkerScript(content)], { type: "text/javascript" }), "cayo-coco-whatsapp-agent.js")}>
+      <div className="mb-3 rounded-md bg-zinc-50 p-3 text-[12px] leading-relaxed text-zinc-700">
+        <strong>Worker status:</strong>{" "}
+        {!workerRecord
+          ? "no worker has been downloaded from this browser."
+          : workerRecord.fingerprint === fingerprint
+            ? "the last download includes the current site and agent settings."
+            : "the site or agent settings changed after your last download — download and deploy again."}
+        {workerRecord ? <span className="block text-zinc-500">Last downloaded {new Date(workerRecord.at).toLocaleString()}.</span> : null}
+      </div>
+      <button type="button" className={primaryBtn} onClick={downloadWorker}>
         <Download className="size-4" /> Download WhatsApp agent (Cloudflare Worker)
       </button>
       <details className="mt-3 rounded-md bg-zinc-50 p-3 text-[12px] leading-relaxed text-zinc-700">
         <summary className="font-semibold text-zinc-800">Setup steps</summary>
         <ol className="mt-2 list-decimal space-y-1 pl-4">
           <li>Create a Worker at dash.cloudflare.com and paste the downloaded file.</li>
-          <li>Add secrets: OPENROUTER_API_KEYS (comma-separated), WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN.</li>
+          <li>Add secrets: OPENROUTER_API_KEYS (comma-separated), WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TOKEN and WHATSAPP_APP_SECRET (required to verify webhook signatures).</li>
+          <li>Set ALLOWED_ORIGIN to this website’s origin. For durable abuse limits, add a CHAT_RATE_LIMITER binding and set REQUIRE_RATE_LIMIT=true.</li>
+          <li>Set ADMIN_KEY to protect /notifications/status. For staff hand-off alerts, enter Staff WhatsApp below or configure HANDOFF_WEBHOOK_URL.</li>
           <li>Meta for Developers → WhatsApp → Configuration: callback URL https://&lt;worker&gt;/webhook, same verify token, subscribe to “messages”.</li>
           <li>Paste https://&lt;worker&gt;/chat below so website visitors can use the chat.</li>
           <li>Re-download the worker whenever you change the agent or site content.</li>
@@ -323,6 +369,7 @@ function DeployCard() {
       <div className="mt-3">
         <Label htmlFor="proxy">Public chat endpoint</Label>
         <input id="proxy" className={inputCls} placeholder="https://your-worker.workers.dev/chat" value={content.agent.proxyUrl} onChange={(e) => update((d) => void (d.agent.proxyUrl = e.target.value))} />
+        <p className="mt-1 text-[11px] leading-snug text-zinc-500">Use the public HTTPS /chat URL. Never put OpenRouter, WhatsApp or other privileged credentials in this field or any site setting — they belong only in server-side worker secrets.</p>
         <div className="mt-2 flex items-center gap-2">
           <button type="button" className={btnCls} disabled={!/^https?:\/\//.test(content.agent.proxyUrl.trim()) || busy} onClick={testEndpoint}>
             {busy ? <LoaderCircle className="size-3.5 animate-spin" /> : <Send className="size-3.5" />} Test endpoint

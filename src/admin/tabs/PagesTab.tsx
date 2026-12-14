@@ -6,7 +6,7 @@ import { useCms } from "@/cms/store";
 import { Icon } from "@/cms/icons";
 import { addPage, addSection, deleteSection, duplicatePage, duplicateSection, findPage, moveSection, setPageSlug, toggleSection } from "@/cms/ops";
 import { COMMON_FIELDS, SECTION_TYPES } from "@/cms/schema";
-import type { Page, Section, SectionData } from "@/cms/types";
+import type { Page, Section, SectionData, SectionType } from "@/cms/types";
 import { useRoute } from "@/lib/router";
 import { FieldsEditor, IconBtn, Label, btnCls, dangerBtn, inputCls, primaryBtn } from "../fields";
 
@@ -82,7 +82,6 @@ function SectionEditor({ page, section: s, index, count, open, onToggle }: { pag
 function PageSettings({ page }: { page: Page }) {
   const { update } = useCms();
   const [slug, setSlug] = useState(page.slug);
-  useEffect(() => setSlug(page.slug), [page.slug]);
   const mut = (fn: (p: Page) => void) =>
     update((d) => {
       const p = findPage(d, page.id);
@@ -126,27 +125,30 @@ function PageSettings({ page }: { page: Page }) {
   );
 }
 
-export function PagesTab() {
+export function PagesTab({ fixedPageId, sectionTypes, title, intro }: { fixedPageId?: string; sectionTypes?: SectionType[]; title?: string; intro?: string } = {}) {
   const { content, update } = useCms();
   const admin = useAdmin();
   const { path } = useRoute();
-  const [pageId, setPageId] = useState(() => (content.pages.find((p) => p.slug === path) ?? content.pages[0])?.id);
+  const [picked, setPicked] = useState<{ id: string; atPath: string } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
-
-  useEffect(() => {
-    const p = content.pages.find((x) => x.slug === path);
-    if (p) setPageId(p.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path]);
+  const routePageId = (content.pages.find((p) => p.slug === path) ?? content.pages[0])?.id;
+  const pickedExists = picked && content.pages.some((p) => p.id === picked.id);
+  const fixedExists = fixedPageId && content.pages.some((p) => p.id === fixedPageId) ? fixedPageId : undefined;
+  const pageId = fixedExists ?? (pickedExists && picked.atPath === path ? picked.id : routePageId ?? (pickedExists ? picked.id : undefined));
+  const constrained = !!fixedExists || !!sectionTypes?.length;
 
   useEffect(() => {
     if (!admin.focus) return;
-    setPageId(admin.focus.pageId);
-    setOpenId(admin.focus.sectionId);
-    const id = admin.focus.sectionId;
-    const t = window.setTimeout(() => document.getElementById(`ed-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    const focus = admin.focus;
+    const targetPath = content.pages.find((p) => p.id === focus.pageId)?.slug ?? path;
+    const t = window.setTimeout(() => {
+      setPicked({ id: focus.pageId, atPath: targetPath });
+      setOpenId(focus.sectionId);
+      document.getElementById(`ed-${focus.sectionId}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
     return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [admin.focus]);
 
   const page = content.pages.find((p) => p.id === pageId) ?? content.pages[0];
@@ -156,9 +158,9 @@ export function PagesTab() {
     window.location.hash = p.slug;
   };
   const selectPage = (id: string) => {
-    setPageId(id);
-    setOpenId(null);
     const p = content.pages.find((x) => x.id === id);
+    setPicked({ id, atPath: p?.slug ?? path });
+    setOpenId(null);
     if (p) go(p);
   };
   const newPage = () => {
@@ -169,7 +171,7 @@ export function PagesTab() {
       box.page = addPage(d, title.trim());
     });
     if (box.page) {
-      setPageId(box.page.id);
+      setPicked({ id: box.page.id, atPath: box.page.slug });
       go(box.page);
     }
   };
@@ -179,7 +181,7 @@ export function PagesTab() {
       box.page = duplicatePage(d, page.id);
     });
     if (box.page) {
-      setPageId(box.page.id);
+      setPicked({ id: box.page.id, atPath: box.page.slug });
       go(box.page);
     }
   };
@@ -204,40 +206,66 @@ export function PagesTab() {
       }
     });
 
+  const visible = page.sections.map((section, index) => ({ section, index })).filter(({ section }) => !sectionTypes?.length || sectionTypes.includes(section.type));
+
   return (
     <div className="space-y-4 p-4">
-      <div>
-        <Label htmlFor="page-select">Page</Label>
-        <div className="flex gap-1.5">
-          <select id="page-select" className={cn(inputCls, "min-w-0 flex-1")} value={page.id} onChange={(e) => selectPage(e.target.value)}>
-            {content.pages.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title} — #{p.slug}
-              </option>
-            ))}
-          </select>
-          <button type="button" className={btnCls} onClick={() => go(page)} title="View this page">
-            <ExternalLink className="size-3.5" />
-          </button>
+      {title ? (
+        <div className="rounded-lg border border-zinc-200 bg-white p-3">
+          <h3 className="text-sm font-semibold text-zinc-900">{title}</h3>
+          <p className="mt-1 text-xs leading-relaxed text-zinc-500">{intro ?? `Editing ${page.title}.`}</p>
         </div>
+      ) : null}
+      <div>
+        {constrained ? (
+          <div className="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2">
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-medium text-zinc-900">{page.title}</p>
+              <p className="text-[11px] text-zinc-500">#{page.slug}</p>
+            </div>
+            <button type="button" className={btnCls} onClick={() => go(page)}>
+              <ExternalLink className="size-3.5" /> View page
+            </button>
+          </div>
+        ) : (
+          <>
+            <Label htmlFor="page-select">Page</Label>
+            <div className="flex gap-1.5">
+              <select id="page-select" className={cn(inputCls, "min-w-0 flex-1")} value={page.id} onChange={(e) => selectPage(e.target.value)}>
+                {content.pages.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title} — #{p.slug}
+                  </option>
+                ))}
+              </select>
+              <button type="button" className={btnCls} onClick={() => go(page)} title="View this page">
+                <ExternalLink className="size-3.5" />
+              </button>
+            </div>
+          </>
+        )}
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <button type="button" className={btnCls} onClick={newPage}>
-            <Plus className="size-3.5" /> New page
-          </button>
-          <button type="button" className={btnCls} onClick={copyPage}>
-            <Copy className="size-3.5" /> Duplicate
-          </button>
+          {!constrained ? (
+            <>
+              <button type="button" className={btnCls} onClick={newPage}>
+                <Plus className="size-3.5" /> New page
+              </button>
+              <button type="button" className={btnCls} onClick={copyPage}>
+                <Copy className="size-3.5" /> Duplicate
+              </button>
+            </>
+          ) : null}
           <button type="button" className={btnCls} onClick={() => setShowSettings((v) => !v)} aria-expanded={showSettings}>
             Page settings & SEO
           </button>
-          {page.slug !== "/" ? (
+          {!constrained && page.slug !== "/" ? (
             <button type="button" className={dangerBtn} onClick={removePage}>
               <Trash2 className="size-3.5" /> Delete
             </button>
           ) : null}
         </div>
       </div>
-      {showSettings ? <PageSettings page={page} /> : null}
+      {showSettings ? <PageSettings key={page.id} page={page} /> : null}
 
       <div>
         <div className="mb-2 flex items-baseline justify-between">
@@ -245,9 +273,10 @@ export function PagesTab() {
           <span className="text-[11px] text-zinc-500">Tip: hover a section on the page to edit it there</span>
         </div>
         <div className="space-y-2">
-          {page.sections.map((s, i) => (
+          {visible.map(({ section: s, index: i }) => (
             <SectionEditor key={s.id} page={page} section={s} index={i} count={page.sections.length} open={openId === s.id} onToggle={() => setOpenId(openId === s.id ? null : s.id)} />
           ))}
+          {!visible.length ? <p className="rounded-md border border-dashed border-zinc-300 p-4 text-center text-xs text-zinc-500">No matching sections on this page yet.</p> : null}
         </div>
         <button type="button" className={cn(primaryBtn, "mt-3 w-full")} onClick={addAtEnd}>
           <Plus className="size-4" /> Add section

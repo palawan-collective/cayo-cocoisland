@@ -1,7 +1,24 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { SectionType } from "@/cms/types";
 
-export type AdminTab = "pages" | "header" | "footer" | "theme" | "media" | "contact" | "agent" | "settings";
+export type AdminTab =
+  | "dashboard"
+  | "homepage"
+  | "pages"
+  | "accommodation"
+  | "experiences"
+  | "cuisine"
+  | "island"
+  | "stories"
+  | "gallery"
+  | "media"
+  | "booking"
+  | "contact"
+  | "navigation"
+  | "theme"
+  | "seo"
+  | "agent"
+  | "settings";
 export const PANEL_W = 460;
 const SESSION_KEY = "cc-admin-session";
 
@@ -39,7 +56,7 @@ const readSession = () => {
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(readSession);
   const [panelOpen, setPanelOpen] = useState(readSession);
-  const [tab, setTab] = useState<AdminTab>("pages");
+  const [tab, setTab] = useState<AdminTab>("dashboard");
   const [focus, setFocus] = useState<Focus>(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [typePicker, setTypePicker] = useState<((t: SectionType) => void) | null>(null);
@@ -119,7 +136,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         setPanelOpen(true);
       },
       editSection: (pageId, sectionId) => {
-        setTab("pages");
+        setTab("homepage");
         setPanelOpen(true);
         setFocus((f) => ({ pageId, sectionId, n: (f?.n ?? 0) + 1 }));
       },

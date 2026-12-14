@@ -15,12 +15,13 @@ export function UploadZone({ onUploaded }: { onUploaded?: (recs: MediaRecord[]) 
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const handle = async (files: File[]) => {
-    const imgs = files.filter((f) => f.type.startsWith("image/"));
+    const candidates = files.filter((f) => f.type.startsWith("image/"));
+    const imgs = candidates.filter((f) => f.type !== "image/svg+xml");
     if (!imgs.length) {
-      setError("Please choose image files (JPG, PNG, WebP, GIF or SVG).");
+      setError("Please choose JPG, PNG, WebP or GIF image files. SVG must be exported as a raster image first.");
       return;
     }
-    setError("");
+    setError(candidates.length !== imgs.length ? "SVG files were skipped — export them as PNG, JPEG or WebP before uploading." : "");
     setProgress(`Optimising 0/${imgs.length}…`);
     try {
       const recs = await uploadFiles(imgs, (d, t) => setProgress(`Optimising ${d}/${t}…`));
@@ -53,7 +54,7 @@ export function UploadZone({ onUploaded }: { onUploaded?: (recs: MediaRecord[]) 
         </button>{" "}
         or drag them here
       </p>
-      <p className="mt-1 text-[11px] text-zinc-500">Select several at once · photos are resized to 2400px and compressed to WebP</p>
+      <p className="mt-1 text-[11px] text-zinc-500">JPG, PNG, WebP or GIF · photos are resized to 2400px and compressed to WebP</p>
       {progress ? (
         <p role="status" className="mt-2 text-xs font-medium text-emerald-700">
           {progress}
@@ -67,7 +68,7 @@ export function UploadZone({ onUploaded }: { onUploaded?: (recs: MediaRecord[]) 
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp,image/gif"
         multiple
         hidden
         data-testid="media-upload"

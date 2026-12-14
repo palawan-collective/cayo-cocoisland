@@ -22,7 +22,11 @@ export type SectionType =
   | "table"
   | "text"
   | "chapters"
-  | "showcase";
+  | "showcase"
+  | "discover"
+  | "stays"
+  | "stories"
+  | "booking";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type SectionData = Record<string, any>;
@@ -43,17 +47,39 @@ export type NavLink = { label: string; url: string; description?: string; childr
 export type SocialLink = { icon: string; label: string; url: string };
 export type FooterColumn = { title: string; links: { label: string; url: string }[] };
 
+export type BookingChannel = {
+  id: string;
+  label: string;
+  url: string;
+  note?: string;
+  enabled: boolean;
+  /** Staff confirmation that this is the resort's genuine destination. */
+  verified: boolean;
+};
+
 export type SiteSettings = {
   name: string;
   fullName: string;
   tagline: string;
   email: string;
+  phone: string;
   whatsappNumber: string;
   whatsappDisplay: string;
   whatsappMessage: string;
   address: string;
+  streetAddress: string;
+  addressLocality: string;
+  addressRegion: string;
+  postalCode: string;
+  addressCountry: string;
   bookingUrl: string;
   siteUrl: string;
+  /** Absolute image URL used for social sharing and structured data. */
+  ogImage: string;
+  /** Optional OTA destinations. Blank, unverified links are never shown publicly. */
+  bookingChannels: BookingChannel[];
+  /** Optional GA4 measurement ID. Loaded only on the production website host. */
+  analyticsId: string;
   inquiryRooms: string[];
 };
 
@@ -127,6 +153,14 @@ export type AgentConfig = {
   proxyUrl: string;
   handoff: boolean;
   handoffLabel: string;
+  /** Staff WhatsApp number (digits with country code) used by the generated worker for hand-off alerts. */
+  staffWhatsapp: string;
+  /** Reply used when no staff notification channel is configured or notification fails. */
+  handoffReply: string;
+  /** Reply used after a staff hand-off alert has actually been sent. */
+  handoffNotifiedReply: string;
+  nonTextReply: string;
+  errorReply: string;
 };
 
 export type SiteContent = {

@@ -6,6 +6,7 @@ import { useImageSrc } from "@/cms/idb";
 import { Icon } from "@/cms/icons";
 import type { ButtonData, ButtonVariant, ImageRef, Spacing, Tone } from "@/cms/types";
 import { cdn, isCdnPath, srcSet } from "@/lib/media";
+import { fillSiteText } from "@/cms/text";
 import { SmartLink, useResolvedUrl } from "./SmartLink";
 
 /* ───────────── Layout ───────────── */
@@ -169,7 +170,8 @@ export function Img({
 /* ───────────── Brand ───────────── */
 
 export function Logo({ light }: { light?: boolean }) {
-  const { header } = useCms().content;
+  const { header, site } = useCms().content;
+  const text = (value: string) => fillSiteText(value, site);
   const resolved = useImageSrc(header.logo?.src);
   const src = header.logo && isCdnPath(header.logo.src) ? cdn(header.logo.src, 112) : resolved;
   const square = !header.logo?.w || !header.logo?.h || Math.abs(header.logo.w - header.logo.h) < 4;
@@ -185,9 +187,9 @@ export function Logo({ light }: { light?: boolean }) {
       ) : null}
       {header.title || header.subtitle ? (
         <span className="flex flex-col leading-none">
-          {header.title ? <span className={cn("font-serif text-[1.35rem] tracking-[-0.01em]", light ? "text-ivory" : "text-ink")}>{header.title}</span> : null}
+          {header.title ? <span className={cn("font-serif text-[1.35rem] tracking-[-0.01em]", light ? "text-ivory" : "text-ink")}>{text(header.title)}</span> : null}
           {header.subtitle ? (
-            <span className={cn("mt-1 text-[0.625rem] font-semibold uppercase tracking-[0.24em]", light ? "text-ivory/80" : "text-muted")}>{header.subtitle}</span>
+            <span className={cn("mt-1 text-[0.625rem] font-semibold uppercase tracking-[0.24em]", light ? "text-ivory/80" : "text-muted")} >{text(header.subtitle)}</span>
           ) : null}
         </span>
       ) : null}

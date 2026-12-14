@@ -192,14 +192,25 @@ export async function chatOpenRouter(o: ChatOptions): Promise<ChatResult> {
 /** Public website mode: the deployed worker holds the keys and the system prompt. */
 export async function chatProxy(url: string, messages: ChatMsg[], signal?: AbortSignal): Promise<ChatResult> {
   const t0 = performance.now();
-  let res: Response;
+  const controller = new AbortController();
+  const forwardAbort = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener("abort", forwardAbort, { once: true });
+  const timer = setTimeout(() => controller.abort(), 30_000);
   try {
-    res = await fetch(url, { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: messages.filter((m) => m.role !== "system") }) });
-  } catch (e) {
-    if (signal?.aborted) throw e;
-    throw new AgentError("proxy", "The chat service could not be reached.");
+    let res: Response;
+    try {
+      res = await fetch(url, { method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: messages.filter((m) => m.role !== "system") }) });
+    } catch (e) {
+      if (signal?.aborted) throw e;
+      if (controller.signal.aborted) throw new AgentError("proxy", "The chat service took too long to respond.");
+      throw new AgentError("proxy", "The chat service could not be reached.");
+    }
+    const j = (await res.json().catch(() => ({}))) as { reply?: string; model?: string; error?: string };
+    if (!res.ok || !j.reply) throw new AgentError("proxy", j.error ?? `Chat service error (${res.status})`);
+    return { text: j.reply, model: j.model ?? "concierge", keyId: "proxy", ms: Math.round(performance.now() - t0) };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", forwardAbort);
   }
-  const j = (await res.json().catch(() => ({}))) as { reply?: string; model?: string; error?: string };
-  if (!res.ok || !j.reply) throw new AgentError("proxy", j.error ?? `Chat service error (${res.status})`);
-  return { text: j.reply, model: j.model ?? "concierge", keyId: "proxy", ms: Math.round(performance.now() - t0) };
 }

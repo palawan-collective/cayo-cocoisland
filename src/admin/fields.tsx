@@ -283,7 +283,7 @@ function ImageField({ label, value, onChange, help }: { label: string; value?: I
                 if (rec) onChange({ src: `idb:${rec.id}`, alt: value?.alt || rec.name, w: rec.w, h: rec.h });
               }}
             />
-            {has ? <IconBtn icon={Trash2} label="Remove image" danger onClick={() => onChange(undefined)} /> : null}
+            {has ? <IconBtn icon={Trash2} label="Remove image" danger onClick={() => onChange({ src: "", alt: "" })} /> : null}
           </div>
           {has ? (
             <>

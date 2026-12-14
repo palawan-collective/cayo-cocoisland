@@ -3,90 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Cayo Coco Island Glamping | Island Retreat in Linapacan, Palawan</title>
-    <meta
-      name="description"
-      content="A retreat from the crowds and a place for nature lovers. Full-board island glamping with our own beachfront and home reef on Barangonan Island, Linapacan — between El Nido and Coron, Palawan."
-    />
+    <!-- First-paint fallbacks. Titles, descriptions, canonical/Open Graph URLs, icons and
+         JSON-LD are replaced at runtime from the admin-managed site settings. -->
+    <title>Cayo Coco</title>
+    <meta name="description" content="Island glamping in Linapacan, Palawan." />
     <meta name="theme-color" content="#3E2F24" />
-    <link rel="canonical" href="https://cayococoisland.com/" />
-
-    <!-- Social sharing -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Cayo Coco Island Glamping" />
-    <meta property="og:title" content="Cayo Coco Island Glamping — Escape, relax, breathe" />
-    <meta
-      property="og:description"
-      content="Island glamping on Barangonan Island, Linapacan, Palawan. Full-board dining at the Kingfisher Restaurant, a home reef, solar power and Starlink Wi-Fi."
-    />
-    <meta property="og:url" content="https://cayococoisland.com/" />
-    <meta
-      property="og:image"
-      content="https://assets.zyrosite.com/cdn-cgi/image/format=jpeg,w=1200,h=630,fit=crop/YKbrlWyP5BUGlPjj/cayo_coco_edit-03531-AwvrJ6W18kTkv2DP.jpg"
-    />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Aerial view of the Cayo Coco cove and turquoise lagoon in Linapacan, Palawan" />
-    <meta name="twitter:card" content="summary_large_image" />
-
-    <!-- Icons (existing Cayo Coco logo) -->
-    <link rel="icon" type="image/png" sizes="32x32" href="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=32,h=32,fit=crop,f=png/YKbrlWyP5BUGlPjj/whatsapp-image-2023-12-29-at-12.04.46-YX4XRELQX6I0prPE.jpeg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=180,h=180,fit=crop,f=png/YKbrlWyP5BUGlPjj/whatsapp-image-2023-12-29-at-12.04.46-YX4XRELQX6I0prPE.jpeg" />
 
     <!-- Performance: connect early to image CDN + fonts -->
     <link rel="preconnect" href="https://assets.zyrosite.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..400&display=swap"
-    />
-
-    <!-- Structured data -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Resort",
-        "name": "Cayo Coco Island Glamping",
-        "url": "https://cayococoisland.com/",
-        "email": "hello@cayococoisland.com",
-        "telephone": "+63 956 912 7483",
-        "image": "https://assets.zyrosite.com/cdn-cgi/image/format=jpeg,w=1200,fit=crop/YKbrlWyP5BUGlPjj/cayo_coco_edit-03531-AwvrJ6W18kTkv2DP.jpg",
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Barangonan",
-          "addressLocality": "Linapacan",
-          "addressRegion": "Palawan",
-          "postalCode": "5314",
-          "addressCountry": "PH"
-        },
-        "sameAs": ["https://www.facebook.com/cayococoresort", "https://www.instagram.com/islandcayococo/"]
-      }
-    </script>
-
-    <!-- Google Analytics (existing property G-ZBRZ6BBF4B). Loaded only on the production domain so previews don't skew reports. -->
-    <script>
-      (function () {
-        if (!/(^|\.)cayococoisland\.com$/i.test(location.hostname)) return;
-        var s = document.createElement("script");
-        s.async = true;
-        s.src = "https://www.googletagmanager.com/gtag/js?id=G-ZBRZ6BBF4B";
-        document.head.appendChild(s);
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function () {
-          window.dataLayer.push(arguments);
-        };
-        window.gtag("js", new Date());
-        window.gtag("config", "G-ZBRZ6BBF4B", { send_page_view: false });
-      })();
-    </script>
+    <!-- The admin theme applies its font stylesheet at runtime (one request, no duplicates). -->
   </head>
   <body>
     <noscript>
-      <p style="padding:24px;font-family:sans-serif">
-        Please enable JavaScript to browse the Cayo Coco website, or contact us at
-        <a href="mailto:hello@cayococoisland.com">hello@cayococoisland.com</a>.
-      </p>
+      <p style="padding:24px;font-family:sans-serif">Please enable JavaScript to browse this website.</p>
     </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

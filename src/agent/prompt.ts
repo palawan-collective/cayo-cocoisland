@@ -1,4 +1,5 @@
 import type { Section, SiteContent } from "@/cms/types";
+import { fillSectionData } from "@/cms/text";
 
 /* Builds the agent's knowledge from the live site content, so answers stay grounded in what the resort publishes. */
 
@@ -74,7 +75,7 @@ export function buildKnowledge(c: SiteContent, maxChars = 26000) {
     const pageLines: string[] = [];
     for (const sec of p.sections) {
       if (sec.hidden) continue;
-      const t = sectionText(sec);
+      const t = sectionText({ ...sec, data: fillSectionData(sec.data, s) });
       if (t.length) pageLines.push(t.join("\n"));
     }
     if (pageLines.length) lines.push("", `## ${p.title}`, ...pageLines);
